@@ -2,11 +2,10 @@
   "name": "ccsh_model",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "node verify.cjs && node plaza-test.cjs && node track-test.cjs",
-    "build": "esbuild main.js --bundle --minify --outfile=campus.js",
-    "build:pages": "npm run build && node package-pages.cjs"
+    "test": "node tests/verify.cjs && node tests/plaza-test.cjs && node tests/track-test.cjs",
+    "build": "esbuild src/main.js --bundle --minify --outfile=campus.js",
+    "build:pages": "npm run build && node scripts/package-pages.cjs"
   },
   "keywords": [],
   "author": "",

@@ -10,8 +10,8 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await b.newPage({viewport:{width:380,height:250}})
- const src=fs.readFileSync('main.js','utf8')+'\nwindow.sample=()=>[x,z,cam.position.y,free(x,z)];'
- const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text
+ const src=fs.readFileSync('src/main.js','utf8')+'\nwindow.sample=()=>[x,z,cam.position.y,free(x,z)];'
+ const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:require('node:path').resolve('src')},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',r=>r.fulfill({body:js,contentType:'application/javascript'}))
  await p.addInitScript(()=>window.requestAnimationFrame=f=>window.tick=f)
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
