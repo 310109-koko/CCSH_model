@@ -2,11 +2,19 @@
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
 
+## 建模工作區
+
+[建模進度](docs/建模進度.md) · [待拍攝清單](docs/待拍攝清單.md) · [建築尺寸紀錄](docs/建築尺寸紀錄.md) · [素材分析紀錄](docs/素材分析紀錄.md)
+
+新照片放入 `references/inbox/`。整理後依用途分到 maps（地圖）、gate（校門）、buildings（建築）、roads（道路）、vegetation（植栽）、textures（材質）。Git 只追蹤這七個資料夾的佔位檔。
+
 ## 專案結構
 
 | 路徑 | 用途 |
 | --- | --- |
 | `index.html` | 離線與線上共用的入口 |
+| `data/campus.json` | 衛星底圖尺寸、比例與原點 |
+| `data/buildings/roofs.json` | 十組建築名稱、屋頂邊界與樓層 |
 | `src/main.js` | 校園場景、建築、操場與漫遊控制 |
 | `src/finishes.js` | 材質與日照 |
 | `scripts/` | Pages 打包、截圖、鳥瞰與衛星比對工具 |
@@ -25,12 +33,12 @@
 用 Chrome 開啟 index.html，離線可用。WASD 移動，拖曳轉頭，Shift 快走，M 切換鳥瞰。編輯 src/main.js 後執行 npm run build。原始照片放 references/inbox，不會自動上傳。
 
 ## 依據與限制
-- [校方 115 學年度公告](https://www.ccsh.tn.edu.tw/01_news_view.aspx?news=20260722113525248&page=6) 的配置圖已存為 references/map.pdf。用於樓名、樓層和相對方位。樓層並排示意，不按圖直接量距。
+- [校方 115 學年度公告](https://www.ccsh.tn.edu.tw/01_news_view.aspx?news=20260722113525248&page=6) 的配置圖已存為 references/maps/map.pdf。用於樓名、樓層和相對方位。樓層並排示意，不按圖直接量距。
 - [Esri World Imagery 參考範圍](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=13380524,2629657,13380864,2629937&bboxSR=3857&imageSR=3857&size=850,700&format=jpg&f=image) 北向上，以 850 × 700 畫面手動讀取屋頂邊界，當地地面每像素約 0.368 公尺。影像日期未知，屋頂偏移、陰影及遮蔽會影響估算。健康路以南完全排除。模型未嵌入底圖。
 - 目前僅室外和穿堂。層高暫設 3.7 公尺，外牆、招牌、入口形式、樹木、球場線、屋頂板件和穿堂淨寬均待核對。東側附屬設施與連廊未完成。小地圖為示意。
 
 ## 補拍順序（全數待拍）
-見 references/補拍位置.svg，箭頭代表拍攝方向。手機橫向 1×，保留原檔，避開人臉與車牌，僅在可進入處拍攝。
+見 references/maps/補拍位置.svg，箭頭代表拍攝方向。手機橫向 1×，保留原檔，避開人臉與車牌，僅在可進入處拍攝。
 1. 健康路校門前安全人行道，朝校內，含兩側邊界和屋頂。校正校名、門柱與前棟比例。
 2. 面向校門向左移約 8 步，斜向右拍入口到前棟，確認退縮與雨遮。
 3. 穿堂入口向操場，地板和天花板同時入鏡，確認通道寬高與柱列。
@@ -56,7 +64,7 @@
 左上「校內與沿街視角」前四項為北、西、東、南。執行 node scripts/courts.cjs 可重新產生四張模型預覽。
 - [校方操場照片](https://www.ccsh.tn.edu.tw/upload/英文封面.jpg) 可見綠地、藍色球架、紅跑道、樹列、淺色腰牆和連續窗。依五層樓及樹列推定為西、北側。西側透空磚、北側走廊按照片特徵近似。
 - [校方儀隊照](https://www.ccsh.tn.edu.tw/upload/ccsh儀隊-20260305095547.jpg) 可見灰階梯、方柱、透空牆。依影像暫畫四道跑道。
-- [102 週年園遊會預定圖](https://www.ccsh.tn.edu.tw/newsupload/114學年度_102週年校慶園遊會攤位配置圖.pdf) 存於 references/fair.pdf。依圖配置兩全場、東側兩半場與南側司令臺。為保留通行，臺階位置略偏東。線位與尺寸未實測。
+- [102 週年園遊會預定圖](https://www.ccsh.tn.edu.tw/newsupload/114學年度_102週年校慶園遊會攤位配置圖.pdf) 存於 references/maps/fair.pdf。依圖配置兩全場、東側兩半場與南側司令臺。為保留通行，臺階位置略偏東。線位與尺寸未實測。
 - 東側仁愛樓、南側連廊、角落各棟仍借用相鄰窗型推估，未確認精確跨數、連廊樓層與欄杆。請優先補⑥仁愛樓、④前棟含司令臺，再補西北角交界。校內活動照片未作貼圖。
 
 ## v0.5 驗證與 v0.6 校慶影像修正
@@ -91,7 +99,7 @@ M 開啟北朝上的正交俯視，右上切換斜視，M 返回原位。對照 
 依前述 Esri 影像的板件群、色差與校方樓層圖調整屋面。對照[校慶影片約 00:09](https://www.youtube.com/watch?v=pVvVft25980&t=9s)前棟架高板件與塔樓、[00:12](https://www.youtube.com/watch?v=pVvVft25980&t=12s)信義樓屋突及女兒牆。東南角沿忠義路的轉折暫併入科學實驗大樓，屋突用途、東側分棟、板架與牆高均為估算。node scripts/roofs.cjs 更新選單末三個屋頂視角，node scripts/bird.cjs 更新俯視與斜視。
 
 ## v0.12 校舍名稱核對
-依[114 親職手冊第 136 頁](https://www.ccsh.tn.edu.tw/newsupload/114%E8%A6%AA%E8%81%B7%E6%89%8B%E5%86%8A%28%E5%85%A8%29.pdf#page=136)及 references/map.pdf，將前棟標為忠孝樓西棟、東棟。115 圖西側合標和平樓－雁翔樓，尚未確定分棟界線。四維樓二樓禮堂不另算一棟。東側立體車棚依 114 手冊三層用途與 115 圖兩段位置示意，形式、樓高及尺寸待照片確認。鳥瞰可開關樓名，視角選單末項可查看車棚。標籤數量不代表校方正式建物總數。
+依[114 親職手冊第 136 頁](https://www.ccsh.tn.edu.tw/newsupload/114%E8%A6%AA%E8%81%B7%E6%89%8B%E5%86%8A%28%E5%85%A8%29.pdf#page=136)及 references/maps/map.pdf，將前棟標為忠孝樓西棟、東棟。115 圖西側合標和平樓－雁翔樓，尚未確定分棟界線。四維樓二樓禮堂不另算一棟。東側立體車棚依 114 手冊三層用途與 115 圖兩段位置示意，形式、樓高及尺寸待照片確認。鳥瞰可開關樓名，視角選單末項可查看車棚。標籤數量不代表校方正式建物總數。
 
 ## v0.13 信義樓北側
 依使用者指出的後棟和 Esri 北側長屋面補建五妃街沿街建築，將原歸入信義樓的沿街校徽與直柵移至後棟。四層為暫估，棟距、連接方式未實測。[校方全校平面分佈圖](https://www.ccsh.tn.edu.tw/upload/校園平面圖.pdf)列有教學資源中心，未確認與這排屋頂一一對應，故「信義樓後棟」僅為位置說明。選單末項可由五妃街上空比對。
@@ -101,7 +109,7 @@ M 開啟北朝上的正交俯視，右上切換斜視，M 返回原位。對照 
 node scripts/audit.cjs 由 src/main.js 重新產生修正後俯視，node scripts/compare.cjs before after 重製疊合圖。before.png 為修改前保留的俯視基準。
 
 ## v0.15 樓層與連廊核對
-交叉參照 [Google 校園衛星圖](https://www.google.com/maps/@22.98200,120.20086,20z/data=!3m1!1e3?hl=zh-TW)、[北側衛星圖](https://www.google.com/maps/@22.98226,120.20060,20z/data=!3m1!1e3?hl=zh-TW)、[校方配置圖](references/map.pdf)、[114 親職手冊第 136 頁](https://www.ccsh.tn.edu.tw/newsupload/114%E8%A6%AA%E8%81%B7%E6%89%8B%E5%86%8A%28%E5%85%A8%29.pdf#page=136)及校慶影片。Google 圖僅目視核對，未嵌入。影像標示的版權年份不代表拍攝日。
+交叉參照 [Google 校園衛星圖](https://www.google.com/maps/@22.98200,120.20086,20z/data=!3m1!1e3?hl=zh-TW)、[北側衛星圖](https://www.google.com/maps/@22.98226,120.20060,20z/data=!3m1!1e3?hl=zh-TW)、[校方配置圖](references/maps/map.pdf)、[114 親職手冊第 136 頁](https://www.ccsh.tn.edu.tw/newsupload/114%E8%A6%AA%E8%81%B7%E6%89%8B%E5%86%8A%28%E5%85%A8%29.pdf#page=136)及校慶影片。Google 圖僅目視核對，未嵌入。影像標示的版權年份不代表拍攝日。
 
 |區位|地上層數採用值|根據與限制|
 |---|---|---|
@@ -129,13 +137,13 @@ node scripts/audit.cjs 由 src/main.js 重新產生修正後俯視，node script
 ## v0.18 圖書館廣場與操場
 選單前五項為黃色入口、階梯廣場、花架下、圖書館回望操場及跑道與球場。選「圖書館 · 黃色入口」後按 W 可沿中央扶手之間走上平臺。入口為外觀，圖書館內部及二樓以上未開放。
 
-- 依[正面照片](references/photos/event3-1.jpg)、[廣場側面](references/photos/event3-2.jpg)與[踏階照片](references/photos/event3-3.jpg)製作斜切立面、YOUR LIBRARY 字樣、轉角走廊、階梯、欄杆、花架與樹穴。教資館、信義樓和仁愛樓交界的位置以校方圖和操場視角推定。斜切角度、九階踏步、高差約 1.13 公尺、門寬、木構件及座椅均為估計，未作無障礙路線認證。
-- [校方無障礙地圖](references/access-map.pdf)用於核對樓名及相對位置。教資中心在信義樓北方，中央短接取代先前假設的兩端通橋。東北角教資館、東側印染大樓與仁愛樓、東南角科實樓、南側忠孝樓東西棟、西側雁翔樓和西北四維樓均依圖標名。西側在 115 圖另有和平樓合標，這版依無障礙圖顯示雁翔樓，不推定兩者分界。保留與衛星影像吻合的主要建築輪廓，調整機踏車停車棚位置，連接樓層和棚體分段仍為推估。
-- 操場仍以原有衛星座標和[校慶配置圖](references/fair.pdf)兩座全場、兩座半場為依據。跑道外框估約 91 × 42.6 公尺，四道，非實測。修改地表色差、球場交界、跑道線、小地圖與東北角廣場銜接。健康路以南不納入。
+- 依[正面照片](references/buildings/event3-1.jpg)、[廣場側面](references/buildings/event3-2.jpg)與[踏階照片](references/buildings/event3-3.jpg)製作斜切立面、YOUR LIBRARY 字樣、轉角走廊、階梯、欄杆、花架與樹穴。教資館、信義樓和仁愛樓交界的位置以校方圖和操場視角推定。斜切角度、九階踏步、高差約 1.13 公尺、門寬、木構件及座椅均為估計，未作無障礙路線認證。
+- [校方無障礙地圖](references/maps/access-map.pdf)用於核對樓名及相對位置。教資中心在信義樓北方，中央短接取代先前假設的兩端通橋。東北角教資館、東側印染大樓與仁愛樓、東南角科實樓、南側忠孝樓東西棟、西側雁翔樓和西北四維樓均依圖標名。西側在 115 圖另有和平樓合標，這版依無障礙圖顯示雁翔樓，不推定兩者分界。保留與衛星影像吻合的主要建築輪廓，調整機踏車停車棚位置，連接樓層和棚體分段仍為推估。
+- 操場仍以原有衛星座標和[校慶配置圖](references/maps/fair.pdf)兩座全場、兩座半場為依據。跑道外框估約 91 × 42.6 公尺，四道，非實測。修改地表色差、球場交界、跑道線、小地圖與東北角廣場銜接。健康路以南不納入。
 - npm run build 後執行 node tests/plaza-test.cjs、node tests/verify.cjs、node scripts/refresh.cjs、node scripts/audit.cjs src/main.js v18、node scripts/compare.cjs v18。互動核對頁保留 v0.13 至 v0.18。
 
 ## v0.19 跑道彎道校正
-[跑道正投影](references/track-plan.png)與[衛星比對頁](references/audit/index.html)。依[校方園遊會配置圖](references/fair.pdf)、Google 地圖衛星影像及[校慶影片 00:09](https://www.youtube.com/watch?v=pVvVft25980&t=9s)採兩段平行直道加兩端圓弧近似。南面遮擋，外框 91 × 42.6 公尺及四道均沿用估計。舊版 2048 × 1024 的貼圖被非等比拉伸，彎道半軸為 22.75 和 21.3 公尺。現用公尺繪製，外緣半徑 21.3 公尺、單側直線 48.4 公尺，道線間隔約 1.08 公尺。小地圖共用相同路徑。node tests/track-test.cjs 檢查模型弧線取樣並輸出正投影，非實地測量。
+[跑道正投影](references/track-plan.png)與[衛星比對頁](references/audit/index.html)。依[校方園遊會配置圖](references/maps/fair.pdf)、Google 地圖衛星影像及[校慶影片 00:09](https://www.youtube.com/watch?v=pVvVft25980&t=9s)採兩段平行直道加兩端圓弧近似。南面遮擋，外框 91 × 42.6 公尺及四道均沿用估計。舊版 2048 × 1024 的貼圖被非等比拉伸，彎道半軸為 22.75 和 21.3 公尺。現用公尺繪製，外緣半徑 21.3 公尺、單側直線 48.4 公尺，道線間隔約 1.08 公尺。小地圖共用相同路徑。node tests/track-test.cjs 檢查模型弧線取樣並輸出正投影，非實地測量。
 
 ## v0.20 六道與南側延伸直道
 取代 v0.19 的四道假設。[百年校慶儀隊照](https://www.ccsh.tn.edu.tw/upload/ccsh儀隊-20260305095547.jpg)、[校慶空拍約 00:10](https://www.youtube.com/watch?v=pVvVft25980&t=9s)可辨認東彎的分道線，最內側灰色排水蓋另計。校方[115 年運動會抽籤結果](https://www.ccsh.tn.edu.tw/01_news_view.aspx?news=20261102122035786)女子 400 公尺有一組實排六道。校方[操場照片](https://www.ccsh.tn.edu.tw/upload/英文封面.jpg)及[03:48–03:49](https://www.youtube.com/watch?v=pVvVft25980&t=228s)可見西彎和忠孝樓前延伸鋪面。兩側都保留連續彎道，直道白線沿南側越過切點，北側沒有足夠證據增設。未據此認定直道賽程或起終點。

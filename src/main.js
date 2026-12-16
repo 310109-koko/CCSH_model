@@ -20,15 +20,12 @@ function label(text,x,y,z,width){
  const m=new T.Mesh(new T.PlaneGeometry(width,width/8),new T.MeshBasicMaterial({map:t}));m.position.set(x,y,z);scene.add(m)
 }
 // Roof bounds picked on the 850 × 700 north-up Esri reference, approximate metres.
-const scale=.368,X=u=>(u-430)*scale,Z=v=>(v-218)*scale
+import campus from '../data/campus.json'
+import buildings from '../data/buildings/roofs.json'
+const {metersPerPixel:scale,originPixel:[originX,originZ]}=campus
+const X=u=>(u-originX)*scale,Z=v=>(v-originZ)*scale
 const stone=0xb3aa99,light=0xd8d2c2,metal=0x777363
-const roofs=[
- ['教資中心',387,62,549,90,4],
- ['忠孝樓·西棟',235,304,402,355,5],['忠孝樓·東棟',463,305,544,355,5],
- ['雁翔樓',234,151,296,303,5],['四維樓',242,65,365,150,3],
- ['信義樓',365,94,560,140,4],['教資館',560,80,622,150,4],
- ['仁愛樓',562,151,601,294,4],['印染大樓',601,154,645,199,4],
- ['科實樓',547,301,644,351,4]]
+const roofs=buildings.map(({name,boundsPx,floors})=>[name,...boundsPx,floors])
 const cream=0xe7d9bb,white=0xf6f0df,red=0xa85943,glass=0x456674,solar=0x273746
 for(const [name,l,t,b,e,n] of roofs){
  const x=X((l+b)/2),z=Z((t+e)/2),w=(b-l)*scale,d=(e-t)*scale,H=n*3.7
@@ -42,7 +39,7 @@ for(const [name,l,t,b,e,n] of roofs){
  function face(u,v,f,a,h,c,col){const off=side*((vertical?w:d)/2+f);box(x+(vertical?off:u),y+v,z+(vertical?u:off),vertical?c:a,h,vertical?a:c,col)}
  const west=name==='雁翔樓',hall=name==='四維樓',north=name==='信義樓'
  const library=name==='教資館',lab=name==='科實樓',dye=name==='印染大樓'
- const rear=l===387
+ const rear=name==='教資中心'
  const street=vertical?(side<0?west:!south&&!west&&!hall&&!rear):side<0&&(hall||rear)
  if(street){
  const tile=west?0xd5d3c9:hall?0xceb5a1:rear?0xaaa9a3:lab?0x939ca4:0xc8c9bf
