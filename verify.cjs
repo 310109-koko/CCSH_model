@@ -1,3 +1,10 @@
+// Tests manually advance animation frames, so bypass Playwright's frame-based actionability wait.
+const chooseView = (page, value) => page.evaluate(id => {
+  const picker = document.querySelector('select')
+  picker.value = id
+  if (picker.value !== id) throw new Error('Missing view ' + id)
+  picker.dispatchEvent(new Event('change', {bubbles:true}))
+}, value)
 const {chromium}=require('playwright-core');
 (async()=>{const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
 const p=await b.newPage({viewport:{width:480,height:300}})
@@ -9,7 +16,7 @@ const assert=require('node:assert/strict')
 assert.ok(samples[0][1]<26&&samples[0][1]>20)
 assert.ok(samples[1][1]>-28.5&&samples[1][1]<-27)
 assert.deepEqual(samples[1],samples[2])
-await p.selectOption("select","27")
+await chooseView(p,"27")
 const stop=await p.evaluate(()=>{let t=performance.now()+20000;for(let i=0;i<40;i++)tick(t+=76);return pos[1]})
 console.log("west stair",stop);assert.ok(stop>-26.5&&stop<-25)
 await p.keyboard.up('w')

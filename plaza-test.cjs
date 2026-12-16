@@ -1,3 +1,10 @@
+// Tests manually advance animation frames, so bypass Playwright's frame-based actionability wait.
+const chooseView = (page, value) => page.evaluate(id => {
+  const picker = document.querySelector('select')
+  picker.value = id
+  if (picker.value !== id) throw new Error('Missing view ' + id)
+  picker.dispatchEvent(new Event('change', {bubbles:true}))
+}, value)
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs')
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -9,11 +16,11 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await p.addInitScript(()=>window.requestAnimationFrame=f=>window.tick=f)
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  for(let i=32;i<37;i++){
-  await p.selectOption('select',String(i))
+  await chooseView(p,String(i))
   const pose=await p.evaluate(()=>{tick(performance.now());return sample()})
   console.log(i,pose);assert.ok(pose[3])
  }
- await p.selectOption('select','32')
+ await chooseView(p,'32')
  await p.keyboard.down('w')
  const path=await p.evaluate(()=>{let t=performance.now();tick(t);return Array.from({length:62},()=>{tick(t+=46);return sample()})})
  const heights=Array.from(new Set(path.map(q=>q[2].toFixed(3))))
