@@ -29,7 +29,7 @@
 ## 建置與發布
 使用 Node.js 24 和 Chrome。首次執行 npm ci，再執行 npm run build:pages 及 npm test。推送至 main 後，GitHub Actions 通過測試才會部署 dist 到 Pages。也可在 Actions 選擇 Deploy campus to GitHub Pages，從 main 手動執行。
 
-儲存庫為私人，網站公開。dist 只包含 index.html、campus.js 和 Three.js 授權文字。references 內的照片、地圖、預覽與比較頁是本機工作資料，未上傳到 GitHub。以下歷史紀錄中的本機連結僅在原始工作區可用。
+儲存庫與網站均為公開。dist 只包含 index.html、campus.js 和 Three.js 授權文字。references 內的照片、地圖、預覽與比較頁是本機工作資料，未上傳到 GitHub。以下歷史紀錄中的本機連結僅在原始工作區可用。
 用 Chrome 開啟 index.html，離線可用。WASD 移動，拖曳轉頭，Shift 快走，M 切換鳥瞰。編輯 src/main.js 後執行 npm run build。原始照片放 references/inbox，不會自動上傳。
 
 ## 依據與限制
