@@ -1,4 +1,4 @@
-# 家齊高中校園漫遊 v0.21
+# 家齊高中校園漫遊 v0.22
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
 
@@ -152,3 +152,7 @@ node scripts/audit.cjs 由 src/main.js 重新產生修正後俯視，node script
 ## v0.21 健康路與永福路轉角、地下停車區
 
 左上選單新增石椅、車庫外觀、B1 機車區、B2 汽車區、健康路側樓梯，共 45 個視角。選健康路側樓梯後按 W 上到中間平台，按 S 退回。地下使用獨立場景，從選單換層或按校門回到地面。街角由 src/southwest.js 建立，地下由 src/garage.js 建立。
+
+## v0.22 實拍外觀校正
+
+目前共 47 個視角。選「健康路側 · 三樓看操場」或「健康路側 · 四樓沿廊」可在局部走廊水平移動，選校門回地面。執行 `node scripts/field-views.cjs` 可在 references/v022 產生八張模型預覽。實拍原檔未嵌入網站。

@@ -15,6 +15,20 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await p.route('**/campus.js',r=>r.fulfill({body:js,contentType:'application/javascript'}))
  await p.addInitScript(()=>window.requestAnimationFrame=f=>window.tick=f)
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
+ for(const [id,height] of [[45,9.05],[46,12.75]]){
+  await chooseView(p,String(id))
+  await p.keyboard.down('w')
+  const [before,after,crossRail]=await p.evaluate(()=>{
+   const t=performance.now()+500
+   tick(t)
+   const start=sample()
+   for(let i=1;i<=8;i++)tick(t+i*76)
+   return [start,sample(),allowed(start[0],29.9)]
+  })
+  await p.keyboard.up('w')
+  assert.ok(after[0]>before[0]&&after[3]&&!crossRail)
+  assert.equal(after[2],height)
+ }
  for(const id of [40,41,42,43]){
   await chooseView(p,String(id))
   const [pose,canCross,canExit]=await p.evaluate(()=>{

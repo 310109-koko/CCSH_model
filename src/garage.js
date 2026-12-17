@@ -1,3 +1,4 @@
+import {aggregate} from './finishes.js'
 import * as T from 'three'
 
 // Local cross-section only. Measurements and stall count are illustrative.
@@ -6,8 +7,10 @@ export const stairRise=z=>Math.max(0,Math.min(10,Math.ceil((-6-z)/.3)))*.15
 export function garage(){
  const room=new T.Scene(), cube=new T.BoxGeometry(), tube=new T.CylinderGeometry(1,1,1,16)
  const wheel=tube.clone().rotateX(Math.PI/2)
+ const concrete=new T.BoxGeometry()
  const groups=new Map()
  function part(x,y,z,w,h,d,c,shape=cube,rz=0){
+  if(shape===cube&&[0x888783,0x908b82,0x696355,0xe6e2db].includes(c))shape=concrete
   const matrix=new T.Matrix4().makeRotationZ(rz).scale(new T.Vector3(w,h,d)).setPosition(x,y,z)
   if(!groups.has(shape))groups.set(shape,[])
   groups.get(shape).push([matrix,c])
@@ -39,8 +42,15 @@ export function garage(){
   part(.48,4.86+i*.24,-10.8,.055,.066,3.65,0x65568b)
   part(.48,5.1,-9.05-i*1.17,.065,1.08,.065,0x65568b)
  }
- const windowLight=new T.PointLight(0xe3f3ff,38,7)
- windowLight.position.set(2.6,7,-11.9);room.add(windowLight)
+ // Recessed, cool daylight visible through the screen.
+ const day=new T.Mesh(new T.PlaneGeometry(4.2,3.28),new T.MeshBasicMaterial({color:0xb2c6cc}))
+ day.position.set(2.55,6.25,-12.69);room.add(day)
+ for(let i=0;i<10;i++){
+  const z=-6.15-i*.3
+  part(2.55,3.1+stairRise(z)-.025,z+.152,4.15,.035,.012,0x504c46)
+ }
+ const windowLight=new T.PointLight(0xe3f3ff,4,7)
+ windowLight.position.set(2.6,6.2,-11.2);room.add(windowLight)
  for(const s of [-1,1]){
   part(8*s,3,0,.2,6.6,26,white)
   part(0,3,13*s,16,6.6,.2,white)
@@ -53,7 +63,7 @@ export function garage(){
   part(.21,3.45,z,.48,.18,.46,gray)
   for(const x of [-3,3]){
    part(x,5.69,z,.22,.075,2.2,0xffffff)
-   const light=new T.PointLight(0xfff6dc,12,8)
+   const light=new T.PointLight(0xf7f8ff,8,8)
    light.position.set(x,5.47,z);room.add(light)
   }
   part(0,5.45,z+.5,.074,15.8,.074,red,tube,Math.PI/2)
@@ -89,10 +99,10 @@ export function garage(){
   }
  }
  for(const [geometry,items] of groups){
-  const mesh=new T.InstancedMesh(geometry,new T.MeshStandardMaterial(),items.length)
+  const mesh=new T.InstancedMesh(geometry,geometry===concrete?aggregate():new T.MeshStandardMaterial(),items.length)
   items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))})
   room.add(mesh)
  }
- room.add(new T.HemisphereLight(0xf2f6ff,0xc5b7a7,1.15))
+ room.add(new T.HemisphereLight(0xf2f6ff,0xc5b7a7,.88))
  return room
 }

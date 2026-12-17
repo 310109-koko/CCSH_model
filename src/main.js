@@ -219,6 +219,23 @@ for(const [name,l,t,b,e,n] of roofs){
  for(let b=0;b<=bars;b++)face(u+ww*(b/bars-.5),1.95,off+.14,.065,wh,.06,white)
  face(u,2.32,off+.15,ww,.065,.06,white)
  face(u-span/2+.16,1.85,depth-.09,.34,3.7,.51,wall)
+ // Health Road walk-throughs: open purple rails on 3F, tiled upstand on 4F.
+ if(south&&k){
+  face(u,.014,depth*.53,span,.035,depth-.15,0x585b61)
+  face(u,.42,.38,span-.52,.79,.43,0xd8d2c2)
+  face(u,.84,.39,span-.46,.06,.48,0xe7d9bb)
+  face(u,3.29,depth*.53,1.26,.055,.2,0xf6f3df)
+  face(u,3.22,depth-.11,span,.12,.22,0x918c85)
+  if(k===2||k===3){
+   const high=k===3,base=high?.88:.32,paint=high?0xb1b6bb:0x65578b
+   face(u,base/2,depth,span,base,.21,high?0xd8d2c2:0x9c9990)
+   face(u,base,depth,span,.05,.25,light)
+   for(let q=0;q<4;q++)face(u+(q/4-.5)*span,(1.23+base)/2,depth,.057,1.23-base,.066,paint)
+   const bars=high?2:4
+   for(let q=0;q<bars;q++)face(u,1.23-q*(1.23-base)/bars,depth,span,q?.043:.075,q?.055:.092,paint)
+   continue
+  }
+ }
  if(!closed&&k){
  const solid=west||north||library
  if(solid)face(u,.46,depth,span,.92,.19,wall)
@@ -648,9 +665,9 @@ function oval(inset,col,fill=true){
 function distanceToAxis(x,y){
  return Math.hypot(Math.max(0,Math.abs(x-1024)/px-tangent), (y-512)/pz)
 }
-oval(0,'#b56152')
-oval(trackBand,'#a39965')
-a.fillStyle='#b56152'
+oval(0,'#ac5050')
+oval(trackBand,'#b6a57c')
+a.fillStyle='#ac5050'
 a.fillRect(sx0,1024-trackBand*pz,sx1-sx0,trackBand*pz)
 let grain=137
 function noise(){return (grain=grain*16807%2147483647)/2147483647}
@@ -659,6 +676,15 @@ for(let i=0;i<60000;i++){
  if(distanceToAxis(x,y)<radius-trackBand){
  a.fillStyle=i%2?'#d1bc87':'#768353';a.fillRect(x,y,4,3)
  }}
+a.save()
+a.translate(1024,512);a.scale(px,pz);stadium(a,trackBand);a.clip()
+for(let i=0;i<410;i++){
+ const x=noise()*78-39,y=noise()*30-15,r=.25+noise()*2.3
+ const g=a.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,i%3?'#f6deb354':'#61763f80');g.addColorStop(1,'#aa996000')
+ a.fillStyle=g;a.fillRect(x-r,y-r,2*r,2*r)
+}
+a.restore()
 a.strokeStyle='#fbf3da';a.lineWidth=2
 const ring=new T.TorusGeometry(.227,.023,8,30).rotateX(Math.PI/2)
 
@@ -669,8 +695,8 @@ for(const cx of courtCenters){
  const dir=split?s:-s
  a.save();a.translate(cx,cy);a.scale(split?.8:1,dir)
  const length=split?180:314
- a.fillStyle='#599672';a.fillRect(-184,-26,368,length+26)
- a.fillStyle='#be7160';a.fillRect(-56,0,112,131)
+ a.fillStyle='#79ad85';a.fillRect(-184,-26,368,length+26)
+ a.fillStyle='#b95861';a.fillRect(-56,0,112,131)
  a.strokeRect(-170,0,340,length);a.strokeRect(-56,0,112,131)
  function arc(y,r,start,end){a.beginPath();a.arc(0,y,r,start,end);a.stroke()}
  arc(131,41,0,Math.PI*2);arc(36,150,0,Math.PI)
@@ -687,7 +713,7 @@ for(const cx of courtCenters){
  for(const dx of [-.29,.29])box(bx+dx,3.285,bz+dir*1.23,.04,.47,.02,red)
  box(bx,3.05,bz+dir*1.51,1,1,1,0xd54d24,ring)
  }
- if(!split){a.fillStyle='#af5649';a.beginPath();a.arc(cx,528,40,0,Math.PI*2);a.fill();a.beginPath();a.moveTo(cx-170,528);a.lineTo(cx+170,528);a.stroke()}
+ if(!split){a.fillStyle='#b95861';a.beginPath();a.arc(cx,528,40,0,Math.PI*2);a.fill();a.beginPath();a.moveTo(cx-170,528);a.lineTo(cx+170,528);a.stroke()}
 }
 // Small sideline markers and a weathered surface within the court.
 for(let i=0;i<95000;i++){
@@ -704,7 +730,10 @@ for(const side of [-1,1]){
  for(let j=0;j<15;j++){
   const angle=(j+.5)*Math.PI/15-Math.PI/2
   a.save();a.translate(side*(tangent+Math.cos(angle)*inner),Math.sin(angle)*inner)
-  a.rotate(side*angle);a.fillRect(-.13,-.29,.26,.58);a.restore()
+  a.rotate(side*angle);a.fillRect(-.13,-.29,.26,.58)
+  a.fillStyle='#45494a'
+  for(let n=-3;n<=3;n++)a.fillRect(-.105,n*.074,.21,.042)
+  a.restore()
  }
 }
 a.restore()
@@ -900,7 +929,7 @@ function crown(x,y,z,radius){
   const mat=new T.Matrix4().makeRotationFromEuler(new T.Euler(-up,angle,rand()*3,'YXZ'))
   mat.scale(new T.Vector3(size,size*.85,1))
   mat.setPosition(x+Math.sin(angle)*spread,y+up*spread*.84,z+Math.cos(angle)*spread)
-  foliage.push([mat,new T.Color([0x779650,0x96b960,0x527b4c,0x729c49][j%4]).multiplyScalar(.9+up*.28)])
+  foliage.push([mat,new T.Color([0x618057,0x91ad66,0x447252,0x799856][j%4]).multiplyScalar(.9+up*.28)])
  }
 }
 function tree(x,z){
@@ -970,6 +999,38 @@ for(let i=-51;i<50;i+=9){if(i< -11&&i%3===0&&Math.abs(i+24)>5&&Math.abs(i-39)>5&
 for(let i=-60;i<65;i+=10)if(Math.abs(i)>15)tree(i,55)
 import {southwest} from './southwest.js'
 southwest(box,block)
+// Wide shade canopy and aerial roots on the southwest pedestrian corner.
+for(const [u,v] of [[-71.65,58.65],[-81.9,50],[-81.85,35.2]]){
+ root(u,v);block(u,v,.68,.68)
+ const foot=new T.Vector3(u,0,v),fork=new T.Vector3(u-.12,3.4,v)
+ limb(foot,fork,.95)
+ for(let i=0;i<13;i++){
+  const a=i*2.4, dx=Math.cos(a), dz=Math.sin(a)
+  const joint=new T.Vector3(u+dx*2,4.4+rand(),v+dz*2)
+  const tip=new T.Vector3(u+dx*4.3,5.7+rand()*2,v+dz*4.3)
+  limb(fork,joint,.36);limb(joint,tip,.18)
+  crown(tip.x,tip.y,tip.z,2.45)
+  crown(joint.x,joint.y+1.6,joint.z,2)
+  for(let j=0;j<5;j++){
+   const t=joint.clone().lerp(tip,j*.08)
+   limb(t,t.clone().add(new T.Vector3(.07,-.45-rand()*1.92,.04)),.021+rand()*.022)
+  }
+ }
+}
+// Street corner reference: aerial roots, striped pole, curb and round traffic mirror.
+for(let i=0;i<22;i++)box(-84.94,.067,61.5-i, .17,.13,.984,0xbdbab0)
+for(let i=0;i<19;i++)box(-84.5+i,.067,61.94,.984,.13,.17,0xbdbab0)
+const pole=new T.CylinderGeometry(.052,.065,3.9,12)
+box(-81.55,1.95,47.55,1,1,1,0x737871,pole)
+for(const [radius,depth,col] of [[.49,.12,0x984a36],[.439,.14,0x859ba1]]){
+ const disk=new T.CylinderGeometry(radius,radius,depth,40).rotateZ(1.46).rotateY(.4)
+ box(-81.55,3.34,47.55,1,1,1,col,disk)
+}
+block(-81.55,47.55,.14,.14)
+box(-84.54,1.95,59,1,1,1,0x878884,pole)
+const band=new T.CylinderGeometry(.069,.069,.21,10)
+for(let i=0;i<9;i++)box(-84.54,.37+i*.21,59,1,1,1,i%2?0x343332:0xe6b142,band)
+block(-84.54,59,.14,.14)
 // Public street viewpoints, estimated spacing
 for(const side of [-1,1]){
  box(side*90,-.026,0,18,.05,162,0x646464)
@@ -986,7 +1047,7 @@ box(0,-.025,-71,162,.045,18,0x636362)
 box(0,.002,-71,162,.009,.1,0xe4c78b)
 box(-48,1,-59,65,2,.35,0xaaa69d);block(-48,-59,65,.35)
 import {garage,stairRise} from './garage.js'
-let basement=0, garageScene
+let basement=0, garageScene, onUpperWalk=false
 const views=[
  ['操場朝北 · 信義樓',11,-6,0,.27],
  ['操場朝西 · 雁翔樓',-18,6,Math.PI/2,.16],
@@ -1028,16 +1089,19 @@ const views=[
  ['南側直道 · 朝西',36,25,Math.PI/2,-.14,5.8],
  ['東彎 · 俯看分道',12,-8,-2.32,-.86,28],
  ['西彎 · 俯看分道',-14,-8,2.32,-.86,28],
- ['健康路 · 西南角石椅',-70,61.3,1.07,.08],
+ ['健康路 · 西南角石椅',-72.5,61.65,.87,.08],
  ['永福路 · 車庫外觀',-89,46,-1.05,.17],
  ['B1 · 機車區（局部示意）',2.1,9,.23,-.15,0,1],
  ['B2 · 汽車區（局部示意）',-1.5,9,.24,.08,0,2],
- ['健康路側 · B1 樓梯（局部示意）',2.55,-4.55,0,.14,0,1]]
+ ['健康路側 · B1 樓梯（局部示意）',2.55,-4.55,0,.14,0,1],
+ ['健康路側 · 三樓看操場',-28.4,30.51,-.72,-.33,9.05,0,true],
+ ['健康路側 · 四樓沿廊',-29.5,30.7,-1.39,-.14,12.75,0,true]]
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
- const [title,a,b,c,d,h,level=0]=views[+picker.value]
+ const [title,a,b,c,d,h,level=0,upper=false]=views[+picker.value]
+ onUpperWalk=upper
  basement=level
  if(level)garageScene??=garage()
  lookout=h||0;x=a;z=b;yaw=c;pitch=d
@@ -1070,7 +1134,7 @@ angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'�
 function toggle(){topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
 document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=()=>{
- basement=0;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
+ onUpperWalk=false;basement=0;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
 onkeydown=e=>{keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
@@ -1085,7 +1149,9 @@ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY
 el.onlostpointercapture=()=>drag=null
 el.onpointermove=e=>{if(drag&&!topView){
  yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.005,-1.3,1.3);drag=[e.clientX,e.clientY]}}
-function free(u,v){if(basement)return Math.abs(v)<12.4&&(basement===1?u>.99&&u<4.12:u<-.86&&u>-2.75)
+function free(u,v){
+ if(onUpperWalk)return u>-69&&u< -12&&v>30.32&&v<30.87
+ if(basement)return Math.abs(v)<12.4&&(basement===1?u>.99&&u<4.12:u<-.86&&u>-2.75)
  return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
 let last=performance.now(),previousFrame
 function frame(now){
@@ -1097,7 +1163,7 @@ function frame(now){
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
  if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
- if(f||s)lookout=0;cam.position.set(x,basement?(basement===1?4.75+stairRise(z):1.65):lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
+ if(!onUpperWalk&&(f||s))lookout=0;cam.position.set(x,basement?(basement===1?4.75+stairRise(z):1.65):lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
   const w=innerWidth*unit/2,h=innerHeight*unit/2
