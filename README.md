@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.24
+# 家齊高中校園漫遊 v0.25
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
+
+## v0.25｜忠孝樓進深
+
+目前共 58 個視角。可在選單末端選「忠孝樓 · 西棟沿街看進深」和「忠孝樓 · 東棟沿街看進深」。操場側走廊已納入兩翼屋頂範圍，詳細假設見[建築尺寸紀錄](docs/建築尺寸紀錄.md)。本機比較圖位於 references/audit/zhongxiao25.png。
 
 ## v0.24｜連續走樓梯
 

@@ -25,11 +25,14 @@ import buildings from '../data/buildings/roofs.json'
 const {metersPerPixel:scale,originPixel:[originX,originZ]}=campus
 const X=u=>(u-originX)*scale,Z=v=>(v-originZ)*scale
 const stone=0xb3aa99,light=0xd8d2c2,metal=0x777363
+import {wingPlan} from './zhongxiao.js'
+const wings=wingPlan(buildings,campus)
 const roofs=buildings.map(({name,boundsPx,floors})=>[name,...boundsPx,floors])
 const cream=0xe7d9bb,white=0xf6f0df,red=0xa85943,glass=0x456674,solar=0x273746
 for(const [name,l,t,b,e,n] of roofs){
- const x=X((l+b)/2),z=Z((t+e)/2),w=(b-l)*scale,d=(e-t)*scale,H=n*3.7
  const south=name.startsWith('忠孝樓')
+ const inset=south?wings.walk:0
+ const x=X((l+b)/2),z=Z((t+e)/2)+inset/2,w=(b-l)*scale,d=(e-t)*scale-inset,H=n*3.7
  block(x,z,w,d);box(x,H/2,z,w,H,d,south?stone:cream)
  for(let k=0;k<n;k++){
  const y=k*3.7
@@ -124,7 +127,7 @@ for(const [name,l,t,b,e,n] of roofs){
  const east=name==='仁愛樓'
  if(vertical?(west&&side===1||east&&side===-1):side===(south||lab?-1:1)&&(south||lab||hall||library||north)){
  const wall=south||lab?0xb8b4aa:west?0xe1d7bb:north?0xd3ccb5:0xdad7c9
- const depth=south?2.6:west?1.32:east&&k===3?2.4:east?1.12:1.7
+ const depth=south?inset:west?1.32:east&&k===3?2.4:east?1.12:1.7
  const bays=Math.round(len/(west?4.3:north?5.6:4.9)),span=len/bays
  face(0,1.85,.035,len,3.69,.07,wall)
  face(0,3.52,depth/2,len,.32,depth+.25,wall)
@@ -490,6 +493,13 @@ for(let k=0;k<4;k++){
  corner(-30.4,y+2,-4.28,10.1,1.65,.35,glass)
  for(let j=0;j<12;j++)corner(-35+j*.84,y+2,-4.05,.064,1.7,.12,metal)
 }
+// The sign projects beyond the classroom facade; return the canopy
+// to the wall without extending the full west wing into the forecourt.
+const facadeReturn=51-wings.west.south
+for(const h of [7.42,11.2]){
+ front(-9,h,51-facadeReturn/2,18,.22,facadeReturn,light)
+}
+front(-17.91,9.3,51-facadeReturn/2,.18,3.7,facadeReturn,stone)
 // Stepped west portico and recessed connector
 front(-9,9.4,50.6,18,3.6,.8,stone)
 front(-6,14.8,48.97,12,7.2,.7,stone)
@@ -554,7 +564,7 @@ for(let i=0;i<5;i++){
 }
 for(const u of [-11.79,-3.81])front(u,8.9,29.94,.48,17.8,.65,light)
 import {galleryDetails,galleryFree} from './gallery.js'
-galleryDetails(box,gate)
+galleryDetails(box,gate,wings)
 // Purple steel screen and bridge floors
 const steel=0x74748d
 for(const y of [3.55,7.25,10.95,14.65]){
@@ -610,7 +620,7 @@ for(let i=-9;i<9;i++){
  front(i+.5,.055,118.8-z,.54,.012,.44,0x524f49)
 }
 // East vertical brise-soleil
-for(let i=0;i<21;i++)front(20+i*.86,9.2,51.4,.24,13.6,1.6,light)
+for(let i=0;i<21;i++)front(20+i*.86,9.2,wings.east.south+.98,.24,13.6,1.6,light)
 for(const s of [-1,1]){
  const u=s*10
  front(u,1.3,58,1.1,2.6,1.15,0x635f55);block(gate+u,58,1.1,1.15)
@@ -1093,17 +1103,19 @@ const views=[
  ['B1 · 機車區（局部示意）',2.1,9,.02,-.15,0,1],
  ['B2 · 汽車區（局部示意）',-1.5,9,.24,.08,0,2],
  ['健康路側 · B1 走上四樓',6.72,-4.55,0,.14,0,1],
- ['健康路側 · 三樓看操場',-28.4,30.51,-.72,-.33,9.05,0,true],
- ['健康路側 · 四樓沿廊',-29.5,30.7,-1.39,-.14,12.75,0,true],
- ['二樓 · 洗手臺與走廊',-26,30.59,-1.46,-.07,5.35,0,true],
+ ['健康路側 · 三樓看操場',-28.4,wings.west.aisle,-.72,-.33,9.05,0,true],
+ ['健康路側 · 四樓沿廊',-29.5,wings.west.aisle,-1.39,-.14,12.75,0,true],
+ ['二樓 · 洗手臺與走廊',-26,wings.west.aisle,-1.46,-.07,5.35,0,true],
  ['四樓 · 紫色連橋往電梯',10.6,46.8,Math.PI/2,-.08,12.75,0,true],
  ['三樓 · 電梯前平台',coreX,45.6,0,-.2,9.05,0,true],
- ['二樓 · 東棟往操場',23,30.68,.56,-.22,5.35,0,true],
+ ['二樓 · 東棟往操場',23,wings.east.aisle,.56,-.22,5.35,0,true],
  ['B1 · 電梯與樓梯入口',4.25,-2,.065,.03,0,1],
  ['四樓 · 教資中心往仁愛樓',12.88,-50.6,Math.PI,-.08,13.35,0,true],
  ['四樓 · 仁愛樓南行',47.12,-16.4,Math.PI+.28,-.09,13.35,0,true],
  ['四樓 · 東南短階（推估）',47.12,24.35,Math.PI,-.34,13.35,0,true],
- ['一樓 · 校門看電梯',-3.56,55,0,.06]]
+ ['一樓 · 校門看電梯',-3.56,55,0,.06],
+ ['忠孝樓 · 西棟沿街看進深',-88,52,-1.2,-.46,28],
+ ['忠孝樓 · 東棟沿街看進深',5,58,-.91,-.53,30]]
 import {openings,eastDeck,eastFree,eastRise} from './east-route.js'
 openings(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)])
 eastDeck(box)
@@ -1173,7 +1185,7 @@ function free(u,v){
  if(deck===-2)return a> -6.75&&a< -4.86&&d> -18.4&&d<6.4
  if(deck===-1)return d> -18.4&&d<0&&a> -3.2&&a<(d< -3.45?.72:3.45)
  if(deck===3&&eastFree(u,v))return true
- if(deck>0)return galleryFree(u,v,deck)||Math.abs(a)<3.45&&d<0&&d> -1.85
+ if(deck>0)return galleryFree(u,v,wings)||Math.abs(a)<3.45&&d<0&&d> -1.85
  if(Math.abs(a)<3.45&&d<0&&d> -1.85)return true
  return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
 function move(u,v){
@@ -1245,7 +1257,7 @@ function frame(now){
  if(deck===3&&active===null&&z<30)routeHint.textContent=z>25?'4F　東南轉角 · 高差推估':x>45?'4F　仁愛樓 · 操場在西側':z< -30?'4F　教資中心往南 · 接點推估':'4F　北側連廊往東'
  if(deck===3&&active===null){
   map.beginPath()
-  for(const [u,v] of [[coreX,45],[coreX,46.8],[10.5,46.8],[10.5,30.62],[40.2,30.62],[40.2,29.37],[47.12,29.37],[47.12,-26.58],[12.88,-26.58],[12.88,-50.58]])map.lineTo(u,v)
+  for(const [u,v] of [[coreX,45],[coreX,46.8],[10.5,46.8],[10.5,wings.east.aisle],[40.2,wings.east.aisle],[40.2,29.37],[47.12,29.37],[47.12,-26.58],[12.88,-26.58],[12.88,-50.58]])map.lineTo(u,v)
   map.strokeStyle='#ffdd74';map.lineWidth=2.3;map.stroke()
  }
  map.translate(x,z);map.rotate(-yaw);map.beginPath();map.moveTo(0,-8);map.lineTo(-5,5);map.lineTo(5,5);map.closePath();map.fillStyle='#ffda55';map.fill()

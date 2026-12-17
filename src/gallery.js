@@ -1,16 +1,16 @@
 // Local model metres. The strips overlap so a walk can continue through both bridge ends.
-export function galleryFree(x,z,deck){
+export function galleryFree(x,z,wings){
  if(x> -9.12&&x<11.24&&z>45.97&&z<47.93)return true
  if(x> -9.12&&x<.99&&z>43.42&&z<48)return true
  if(z>30.56&&z<47.6&&(x> -9.12&&x< -7.98||x>9.8&&x<11.2))return true
  if(x<=-69||x>=40)return false
- if(x< -10.6)return z>29.98&&z<30.83
- if(x< -1.3)return z>30.34&&z<31.92
- if(x<12.48)return z>29.9&&z<32.26
- return z>30.28&&z<31.16
+ if(x< -10.6)return Math.abs(z-wings.west.aisle)<.44
+ if(x< -1.3)return z>30.34&&z<33.7
+ if(x<12.48)return z>29.9&&z<33.95
+ return Math.abs(z-wings.east.aisle)<.44
 }
 
-export function galleryDetails(box,gate){
+export function galleryDetails(box,gate,wings){
  const stone=0x9c9990,purple=0x65578b,steel=0xb1b6bb
  for(let k=1;k<=4;k++){
   const y=k*3.7
@@ -25,15 +25,16 @@ export function galleryDetails(box,gate){
    for(let n=0;n<8;n++)b(1.62+n*1.11,.61,z,.065,1.22,.072,purple)
   }
   for(const x of [-9.79,-7.67,9.41,11.81]){
-   for(let n=0;n<5;n++)b(x,.26+n*.22,38.96,.068,.048,13.14,purple)
-   for(let n=0;n<12;n++)b(x,.59,32.51+n*1.16,.064,1.18,.062,purple)
+   const openEnd=x===-9.79||x===11.81
+   for(let n=0;n<5;n++)b(x,.26+n*.22,openEnd?39.95:38.96,.068,.048,openEnd?11.16:13.14,purple)
+   for(let n=openEnd?2:0;n<12;n++)b(x,.59,32.51+n*1.16,.064,1.18,.062,purple)
   }
   b(-4.23,.53,48.41,11.39,1.06,.16,stone)
   b(-4.23,1.14,48.41,11.39,.06,.072,steel)
   // Court-side landing.
-  b(-6,-.095,31.17,9.1,.19,3.24,0x585b61)
+  b(-6,-.095,31.74,9.1,.19,4.38,0x585b61)
   // Mesh, two guardrails, kick plates, and contrasting surface at the steel bridge.
-  b(gate+3.3,-.01,31.19,14.1,.025,3.33,0x928e85)
+  b(gate+3.3,-.105,31.94,14.1,.21,4.88,0x928e85)
   for(const z of [29.58]){
    b(gate+3.3,.095,z,14.1,.19,.12,purple)
    for(let i=0;i<=12;i++)b(gate-3.7+i*1.17,.61,z,.058,1.22,.07,purple)
@@ -43,7 +44,7 @@ export function galleryDetails(box,gate){
   for(const x of [-1.66,11.86])b(x,.008,31.17,.15,.018,3,steel)
   // Corridor sinks, taps, extinguisher cabinets and contrasting floor strips.
   for(const x of [-45,-21,21,35]){
-   const z=x<0?29.22:29.59
+   const z=(x<0?wings.west:wings.east).north+.17
    if(k===1||k===3){
     b(x-1.14,.2,z,.44,.4,.42,0x955639)
     for(let i=0;i<6;i++)b(x-1.14+Math.sin(i)*.16,.47+i*.043,z+Math.cos(i)*.14,.15,.25,.14,i%2?0x467248:0x638d45)

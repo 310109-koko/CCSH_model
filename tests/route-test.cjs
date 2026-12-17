@@ -67,7 +67,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   assert.ok(Math.abs(pos[2]-1.65-3.7*k)<1e-5)
   if(k<3)await walk('d',5.44)
  }
- const route=[['s',2.25],['d',16.78],['w',16.18],['d',29.7],['w',1.25],['d',6.92],['w',55.95],['a',34.24],['w',24]]
+ const route=[['s',2.25],['d',16.78],['w',13.50],['d',29.7],['w',3.93],['d',6.92],['w',55.95],['a',34.24],['w',24]]
  for(const [key,d] of route)await walk(key,d)
  console.log('north',pos)
  assert.ok(Math.abs(pos[2]-13.35)<1e-5)
