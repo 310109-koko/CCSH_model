@@ -1,5 +1,8 @@
 // Local model metres. The strips overlap so a walk can continue through both bridge ends.
-export function galleryFree(x,z){
+export function galleryFree(x,z,deck){
+ if(x> -9.12&&x<11.24&&z>45.97&&z<47.93)return true
+ if(x> -9.12&&x<.99&&z>43.42&&z<48)return true
+ if(z>30.56&&z<47.6&&(x> -9.12&&x< -7.98||x>9.8&&x<11.2))return true
  if(x<=-69||x>=40)return false
  if(x< -10.6)return z>29.98&&z<30.83
  if(x< -1.3)return z>30.34&&z<31.92
@@ -12,44 +15,26 @@ export function galleryDetails(box,gate){
  for(let k=1;k<=4;k++){
   const y=k*3.7
   function b(x,h,z,w,t,d,c){box(x,y+h,z,w,t,d,c)}
-  // Elevator hall and the dark tile landing in the 4F and B1 walks.
+  // Health Road side: lift opens south, the bridge crosses the entrance.
+  b(-4.02,-.12,45.9,11.18,.24,5.6,0x585b61)
+  b(-8.79,-.12,37.74,2.22,.24,13.94,0x585b61)
+  b(10.5,-.1,39.6,2.72,.2,17.4,0x585b61)
+  b(6.78,-.09,47,10.44,.18,3.21,0x928e85)
+  for(const z of [45.43,48.51]){
+   for(let n=0;n<5;n++)b(5.54,.29+n*.22,z,7.88,.049,.065,purple)
+   for(let n=0;n<8;n++)b(1.62+n*1.11,.61,z,.065,1.22,.072,purple)
+  }
+  for(const x of [-9.79,-7.67,9.41,11.81]){
+   for(let n=0;n<5;n++)b(x,.26+n*.22,38.96,.068,.048,13.14,purple)
+   for(let n=0;n<12;n++)b(x,.59,32.51+n*1.16,.064,1.18,.062,purple)
+  }
+  b(-4.23,.53,48.41,11.39,1.06,.16,stone)
+  b(-4.23,1.14,48.41,11.39,.06,.072,steel)
+  // Court-side landing.
   b(-6,-.095,31.17,9.1,.19,3.24,0x585b61)
-  b(-5.65,1.71,32.8,3.46,3.43,.42,stone)
-  b(-9.95,1.71,32.8,1.02,3.43,.42,stone)
-  b(-2.15,1.71,32.8,.72,3.43,.42,stone)
-  b(-6,3.33,34.65,8.8,.24,4.5,stone)
-  b(-6,1.64,36.72,8.8,3.34,.18,stone)
-  for(let j=0;j<10;j++){
-   b(-8.4,.085+j*.17,32.68+j*.305,2,.17,.31,0xbdbab0)
-   b(-8.4,.158+j*.17,32.55+j*.305,2,.019,.042,0x585b61)
-   b(-2.93,.08+j*.17,35.43-j*.305,1.93,.17,.31,0x908b82)
-  }
-  for(let j=0;j<9;j++)b(-2.9,.25+j*.33,36.52,1.96,.13,.18,0xc7c3ba)
-  for(let j=0;j<7;j++)b(-3.83+j*.31,1.59,36.52,.12,3.18,.18,0xc7c3ba)
-  b(-2.9,1.59,36.65,1.96,3.18,.05,0x525457)
-  for(const x of [-9.28,-7.52]){
-   for(let j=0;j<10;j++)b(x,.97+j*.17,32.68+j*.305,.05,.062,.34,steel)
-   for(const j of [0,4,9])b(x,.58+j*.17,32.68+j*.305,.046,.85,.046,steel)
-  }
-  for(const s of [-1,1]){
-   b(-5.64+s*.38,1.12,32.53,.744,2.24,.09,0x209abb)
-   b(-5.64+s*.27,1.53,32.477,.207,1,.02,0x19393e)
-   b(-5.64+s*.84,1.18,32.52,.14,2.36,.22,0x74797b)
-  }
-  b(-5.64,2.3,32.5,1.8,.14,.2,0x74797b)
-  b(-4.53,1.27,32.53,.14,.48,.12,steel)
-  b(-4.53,1.28,32.46,.07,.07,.03,0xeae7da)
-  b(-6.96,1.66,32.54,.5,.78,.08,0x4a4577)
-  for(let i=0;i<5;i++)b(-6.96,1.89-i*.1,32.49,.35,.016,.017,0xc6c1de)
-  for(let i=0;i<6;i++)b(-7.11,.3+i*.49,32.58,.44,.018,.02,0x77746d)
-  b(-4.25,1.65,32.55,.17,.21,.09,0x515254)
-  const glyph=['','bc','abged','abgcd','fgbc'][k]
-  for(const [segment,x,h] of [['a',0,1],['g',0,0],['d',0,-1],['b',1,.5],['c',1,-.5],['f',-1,.5],['e',-1,-.5]]){
-   if(glyph.includes(segment))b(-4.25+x*.04,1.65+h*.073,32.495,x?.012:.09,x?.076:.012,.012,0xeeeecc)
-  }
   // Mesh, two guardrails, kick plates, and contrasting surface at the steel bridge.
   b(gate+3.3,-.01,31.19,14.1,.025,3.33,0x928e85)
-  for(const z of [29.58,32.76]){
+  for(const z of [29.58]){
    b(gate+3.3,.095,z,14.1,.19,.12,purple)
    for(let i=0;i<=12;i++)b(gate-3.7+i*1.17,.61,z,.058,1.22,.07,purple)
    for(let i=0;i<5;i++)b(gate+3.3,.32+i*.22,z,14.1,.048,.069,purple)

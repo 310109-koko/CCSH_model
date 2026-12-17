@@ -29,7 +29,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   assert.ok(after[0]>before[0]&&after[3]&&!crossRail)
   assert.equal(after[2],height)
  }
- for(const id of [47,48,49,50,51]){
+ for(const id of [47,48,49,50,51,52,53,54,55]){
   await chooseView(p,String(id))
   const valid=await p.evaluate(()=>{tick(performance.now());return sample()[3]})
   assert.ok(valid,'invalid spawn '+id)
@@ -46,7 +46,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await p.keyboard.up('Shift')
  await p.keyboard.up('w')
  assert.ok(traverse.every(q=>q[3]&&q[2]===12.75))
- assert.ok(traverse[0][0]>9&&traverse.at(-1)[0]<-12)
+ assert.ok(traverse[0][0]>9&&traverse.at(-1)[0]<-8)
  for(const id of [40,41,42,43]){
   await chooseView(p,String(id))
   const [pose,canCross,canExit]=await p.evaluate(()=>{
@@ -55,7 +55,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   })
   assert.ok(pose[3])
   if(id>=42){
-   assert.equal(pose[2],id===42?4.75:1.65)
+   assert.ok(Math.abs(pose[2]-(id===42?-1.45:-4.55))<1e-6)
    assert.ok(!canCross&&!canExit)
    await p.keyboard.down('w')
    const moved=await p.evaluate(()=>{tick(performance.now()+100);return sample()})
@@ -71,7 +71,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   return sample()
  })
  await p.keyboard.up('w')
- assert.equal(climb[2],6.25)
+ assert.ok(Math.abs(climb[2]-.1)<1e-6)
  assert.ok(climb[3])
  const back=await p.evaluate(()=>{
   document.querySelector('footer button:not(#mode)').click()

@@ -124,7 +124,7 @@ for(const [name,l,t,b,e,n] of roofs){
  const east=name==='仁愛樓'
  if(vertical?(west&&side===1||east&&side===-1):side===(south||lab?-1:1)&&(south||lab||hall||library||north)){
  const wall=south||lab?0xb8b4aa:west?0xe1d7bb:north?0xd3ccb5:0xdad7c9
- const depth=south?2.6:west?1.32:east?1.12:1.7
+ const depth=south?2.6:west?1.32:east&&k===3?2.4:east?1.12:1.7
  const bays=Math.round(len/(west?4.3:north?5.6:4.9)),span=len/bays
  face(0,1.85,.035,len,3.69,.07,wall)
  face(0,3.52,depth/2,len,.32,depth+.25,wall)
@@ -199,8 +199,8 @@ for(const [name,l,t,b,e,n] of roofs){
  }
  if(k>=2){
  for(const dx of [-.5,0])face(u+dx*span,2.54,depth+.36,.083,1.81,.12,white)
- for(let h=0;h<16;h++)face(u,1.74+h*.107,depth+.22,span-.03,.078,.27,0xeeeae4)
- face(u,1.69,depth+.22,span,.065,.35,white)
+ for(let h=k===3?5:0;h<16;h++)face(u,1.74+h*.107,depth+.22,span-.03,.078,.27,0xeeeae4)
+ face(u,k===3?2.22:1.69,depth+.22,span,.065,.35,white)
  }
  if(k===3){
  face(u,4.08,depth,span,.8,.31,0xc7c3ba)
@@ -491,14 +491,14 @@ for(let k=0;k<4;k++){
  for(let j=0;j<12;j++)corner(-35+j*.84,y+2,-4.05,.064,1.7,.12,metal)
 }
 // Stepped west portico and recessed connector
-front(-9,9.4,44,18,3.6,14,stone)
-front(-6,14.8,42.75,12,7.2,11.5,stone)
+front(-9,9.4,50.6,18,3.6,.8,stone)
+front(-6,14.8,48.97,12,7.2,.7,stone)
 front(-3,19,42,6,7,8,light)
 for(let j=0;j<7;j++)front(-3,22.5+j*.12,42,5.8,.08,7.8,metal)
 for(const u of [-12,-6,-1.25,10]){
  front(u,4,50,.65,8,1,light);block(gate+u,50,.65,1)
 }
-for(const y of [3.45,7.45])front(-6,y,43.25,12,.4,12.5,light)
+
 front(-9,8.9,51.05,18,2.6,.15,0x464449)
 for(let j=0;j<7;j++)front(-.3-j*2.88,8.9,51.2,.48,2.6,.38,stone)
 for(const y of [7.65,8.48,9.31,10.1,11.62])front(-9,y,51.42,18.3,.18,1,light)
@@ -516,10 +516,12 @@ for(let j=0;j<2;j++){
  front(-6,12+j*3.7,49,12,.95,1,stone)
 }
 for(const y of [3.4,7.1,10.8,14.5]){
- front(5,y,40,10,.35,17,0x888789)
+ front(5,y+.15,40,10,.29,17,0x888789)
  for(let i=0;i<5;i++)front(5,y+.2+i*.19,48.6,10,.042,.08,0xaaaebe)
 }
+// At grade these are decorative vertical fins, not a walkable bridge.
 const violet=0x382677
+for(let j=0;j<6;j++)front(9.1+j*.13,1.62,49,.057,3.24,.35,violet)
 for(let i=0;i<=12;i++){
  const u=i*.82
  front(u,9.1,49,.095,11.55,.44,violet)
@@ -538,18 +540,13 @@ for(const y of [3.4,7.1,10.8]){
 }
 front(10,8.8,49,.62,17.6,1.2,stone)
 // 00:09 — courtyard side of the entrance. Perforated stair enclosure on the west.
-front(-7.8,1.8,32.6,8.4,3.6,4.8,stone)
-front(-7.8,12.25,36.95,8.4,17.3,.25,stone)
-block(gate-7.8,32.6,8.4,4.8)
+import {installCore,coreX,coreZ,slab,stairStep,tread,floorY,floorName} from './stairway.js'
+installCore(box,scene,garage)
+const deckBox=(...args)=>slab(box,...args)
+block(coreX,coreZ-2.4,7.6,4.8)
 front(-7.8,19.55,32.5,8.65,3.25,5.45,light)
 for(let i=0;i<5;i++){
  const y=1.81+i*3.7
- if(!i){
- front(-3.57,y,32.54,.08,3.07,4.42,0x56504a)
- for(let j=0;j<12;j++)front(-3.49,y-1.46+j*.265,32.54,.16,.117,4.48,light)
- for(let j=0;j<16;j++)front(-3.49,y,30.32+j*.296,.18,3,.125,light)
- front(-3.46,y-1.65,32.54,.22,.39,4.6,stone)
- }
  front(-7.8,y,30.1,7.66,3.07,.16,0x56504a)
  for(let j=0;j<12;j++)front(-7.8,y-1.46+j*.265,29.96,7.77,.117,.23,light)
  for(let j=0;j<26;j++)front(-11.56+j*.30,y,29.97,.125,3,.25,light)
@@ -586,22 +583,10 @@ for(const s of [-1,1])for(let j=0;j<4;j++){
 front(-9,5.53,49.5,5.38,3.27,.2,0x494142)
 front(-9,5.53,49.64,5.14,3.04,.1,0x292733)
 front(-6,3.63,49.64,12,.69,.59,stone)
-for(const y of [0,3.7]){
- front(-4.7,y+1.68,43,5.7,3.36,.23,0x98897c)
- for(const dx of [-.44,.44]){
- front(-5.4+dx,y+1.23,43.18,.86,2.46,.13,0x297a76)
- front(-5.4+dx,y+1.65,43.27,.56,.87,.05,0x41565a)
- front(-5.4+dx*.32,y+1.05,43.33,.04,.34,.045,0xd0cebc)
- }
- for(let i=0;i<14;i++)front(-2.2,y+.12+i*.235,43.36,3.44,.099,.18,0xb8aba0)
- for(let i=0;i<=14;i++)front(-3.86+i*.24,y+1.66,43.36,.099,3.31,.18,0xb8aba0)
- for(let i=0;i<13;i++)front(-3.74+i*.24,y+1.67,43.29,.15,3.16,.04,0x373434)
-}
-block(gate-4,43.2,7.26,.57)
 for(let i=0;i<4;i++){
  const z=36.5+3.6*i
- front(-6,3.09,z,12,.36,.39,stone)
- for(const u of [-1.28,9.83]){
+ deckBox(gate-6,3.09,z,12,.36,.39,stone)
+ for(const u of [1.15,9.83]){
  front(u,1.65,z,.51,3.3,.53,light)
  front(u,.17,z,.55,.34,.58,0x68645f)
  block(gate+u,z,.55,.58)
@@ -614,9 +599,9 @@ for(const u of [8.66,9.2]){
  front(u,1.41,39.29,.37,.89,.06,0xaa4840)
 }
 // Floor joints and geometric band seen through the open gates.
-front(0,.013,42.5,22,.014,15.4,0xb7aba0)
-for(let i=-13;i<=13;i++)front(.8*i,.022,42.5,.015,.004,15.38,0x847d76)
-for(let i=0;i<20;i++)front(0,.022,34.9+.8*i,22,.004,.015,0x847d76)
+deckBox(gate,.013,42.5,22,.014,15.4,0xb7aba0)
+for(let i=-13;i<=13;i++)deckBox(gate+.8*i,.022,42.5,.015,.004,15.38,0x847d76)
+for(let i=0;i<20;i++)deckBox(gate,.022,34.9+.8*i,22,.004,.015,0x847d76)
 front(0,.036,59.4,18,.024,2.18,0x8e7968)
 for(let i=-9;i<9;i++){
  const z=59.4+(i%2?.43:-.43)
@@ -644,10 +629,10 @@ for(const s of [-1,1]){
  block(gate+s*5.75,58,7.16,.12)
  lettering(s<0?'家':'齊',s*3.4,1.3,58.11,1.43,1.25,'#f3d799')
 }
-box(0,-.15,0,650,.15,650,0xbfcab0)
-box(0,-.06,0,162,.11,124,0xd4cbb9)
-for(let i=-80;i<81;i+=3)box(i,.002,0,.018,.003,124,0xa79f92)
-for(let i=-60;i<61;i+=3)box(0,.002,i,162,.003,.018,0xa79f92)
+deckBox(0,-.15,0,650,.15,650,0xbfcab0)
+deckBox(0,-.06,0,162,.11,124,0xd4cbb9)
+for(let i=-80;i<81;i+=3)deckBox(i,.002,0,.018,.003,124,0xa79f92)
+for(let i=-60;i<61;i+=3)deckBox(0,.002,i,162,.003,.018,0xa79f92)
 front(0,.012,56,25,.014,12,0xb97e69)
 for(let i=-25;i<=25;i++)front(i*.5,.022,56,.012,.005,12,light)
 for(let i=0;i<24;i++)front(0,.023,50+i*.5,25,.005,.012,light)
@@ -771,13 +756,13 @@ function elevation(x,z){
  return h
 }
 for(let i=0;i<6;i++){
- box(2,.15*(i+1)+.005,28.67+i*.32,23,.011,.045,0xccc8bf)
- box(2,.15*(i+1)+.005,34.69-i*.32,17,.011,.045,0xccc8bf)
- terrace(2,28.8+i*.32,23,.32,.15*(i+1),0x918c85)
- terrace(2,34.56-i*.32,17,.32,.15*(i+1),0x918c85)
+ box(6,.15*(i+1)+.005,28.67+i*.32,15,.011,.045,0xccc8bf)
+ box(4.5,.15*(i+1)+.005,34.69-i*.32,12,.011,.045,0xccc8bf)
+ terrace(6,28.8+i*.32,15,.32,.15*(i+1),0x918c85)
+ terrace(4.5,34.56-i*.32,12,.32,.15*(i+1),0x918c85)
 }
-terrace(2,31.68,23,2.24,.90,0xb2aba2)
-for(let i=0;i<22;i++)box(-9+i,.905,31.68,.012,.011,3.81,0x857c72)
+terrace(6,31.68,15,2.24,.90,0xb2aba2)
+for(let i=8;i<22;i++)box(-9+i,.905,31.68,.012,.011,3.81,0x857c72)
 // Sports photos: raised side wall beside the stair. Panel spacing estimated.
 box(-5.7,.58,29.16,7.6,1.16,1.08,0xa39e99)
 box(-5.7,1.38,29.16,7.6,.44,1.08,0x914e37)
@@ -1059,8 +1044,9 @@ for(let i=-56;i<58;i+=4){
 box(0,-.025,-71,162,.045,18,0x636362)
 box(0,.002,-71,162,.009,.1,0xe4c78b)
 box(-48,1,-59,65,2,.35,0xaaa69d);block(-48,-59,65,.35)
-import {garage,stairRise} from './garage.js'
-let basement=0, garageScene, onUpperWalk=false
+import {garage} from './garage.js'
+let deck=0,active=null
+const routeHint=document.querySelector('#routeHint')
 const views=[
  ['操場朝北 · 信義樓',11,-6,0,.27],
  ['操場朝西 · 雁翔樓',-18,6,Math.PI/2,.16],
@@ -1104,25 +1090,36 @@ const views=[
  ['西彎 · 俯看分道',-14,-8,2.32,-.86,28],
  ['健康路 · 西南角石椅',-72.5,61.65,.87,.08],
  ['永福路 · 車庫外觀',-89,46,-1.05,.17],
- ['B1 · 機車區（局部示意）',2.1,9,.23,-.15,0,1],
+ ['B1 · 機車區（局部示意）',2.1,9,.02,-.15,0,1],
  ['B2 · 汽車區（局部示意）',-1.5,9,.24,.08,0,2],
- ['健康路側 · B1 樓梯（局部示意）',3.32,-4.55,0,.14,0,1],
+ ['健康路側 · B1 走上四樓',6.72,-4.55,0,.14,0,1],
  ['健康路側 · 三樓看操場',-28.4,30.51,-.72,-.33,9.05,0,true],
  ['健康路側 · 四樓沿廊',-29.5,30.7,-1.39,-.14,12.75,0,true],
  ['二樓 · 洗手臺與走廊',-26,30.59,-1.46,-.07,5.35,0,true],
- ['四樓 · 紫色連橋往電梯',10.6,30.7,Math.PI/2,-.08,12.75,0,true],
- ['三樓 · 電梯前平台',-5.65,30.42,Math.PI,-.23,9.05,0,true],
+ ['四樓 · 紫色連橋往電梯',10.6,46.8,Math.PI/2,-.08,12.75,0,true],
+ ['三樓 · 電梯前平台',coreX,45.6,0,-.2,9.05,0,true],
  ['二樓 · 東棟往操場',23,30.68,.56,-.22,5.35,0,true],
- ['B1 · 電梯與樓梯入口',2.64,-2,.065,.03,0,1]]
+ ['B1 · 電梯與樓梯入口',4.25,-2,.065,.03,0,1],
+ ['四樓 · 教資中心往仁愛樓',12.88,-50.6,Math.PI,-.08,13.35,0,true],
+ ['四樓 · 仁愛樓南行',47.12,-16.4,Math.PI+.28,-.09,13.35,0,true],
+ ['四樓 · 東南短階（推估）',47.12,24.35,Math.PI,-.34,13.35,0,true],
+ ['一樓 · 校門看電梯',-3.56,55,0,.06]]
+import {openings,eastDeck,eastFree,eastRise} from './east-route.js'
+openings(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)])
+eastDeck(box)
+for(let i=foliage.length-1;i>=0;i--){
+ const m=foliage[i][0].elements
+ if(m[12]>44&&m[13]>10&&m[14]>-28&&m[14]<29&&m[12]<49)foliage.splice(i,1)
+}
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
-for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
+for(const i of [44,52,53,54,55,...views.keys()].filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
  const [title,a,b,c,d,h,level=0,upper=false]=views[+picker.value]
- onUpperWalk=upper
- basement=level
- if(level)garageScene??=garage()
- lookout=h||0;x=a;z=b;yaw=c;pitch=d
+ deck=level?-level:upper?Math.round((h-1.65)/3.7):0
+ active=null
+ lookout=upper?0:h||0
+ x=level?coreX-4+a:a;z=level?coreZ+6+b:b;yaw=c;pitch=d
  if(topView)toggle()
  picker.selectedIndex=0;picker.blur()
 }
@@ -1152,7 +1149,7 @@ angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'�
 function toggle(){topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
 document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=()=>{
- onUpperWalk=false;basement=0;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
+ deck=0;active=null;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
 onkeydown=e=>{keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
@@ -1168,20 +1165,43 @@ el.onlostpointercapture=()=>drag=null
 el.onpointermove=e=>{if(drag&&!topView){
  yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.005,-1.3,1.3);drag=[e.clientX,e.clientY]}}
 function free(u,v){
- if(onUpperWalk)return galleryFree(u,v)
- if(basement)return Math.abs(v)<12.4&&(basement===1?u<4.0&&u>(v< -5.4?2.82:.99):u<-.86&&u>-2.75)
+ const a=u-coreX,d=coreZ-v
+ if(active!==null)return !!stairStep(deck,active,a,d)
+ if(deck>=-1&&Math.abs(a)<3.82&&d>=0&&d<4.84){
+  return z>coreZ&&d<.1&&!!stairStep(deck,null,a,d)
+ }
+ if(deck===-2)return a> -6.75&&a< -4.86&&d> -18.4&&d<6.4
+ if(deck===-1)return d> -18.4&&d<0&&a> -3.2&&a<(d< -3.45?.72:3.45)
+ if(deck===3&&eastFree(u,v))return true
+ if(deck>0)return galleryFree(u,v,deck)||Math.abs(a)<3.45&&d<0&&d> -1.85
+ if(Math.abs(a)<3.45&&d<0&&d> -1.85)return true
  return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
+function move(u,v){
+ if(!free(u,v))return
+ if(active!==null||deck>=-1&&v<=coreZ&&z>coreZ&&Math.abs(u-coreX)<3.82){
+  const next=stairStep(deck,active,u-coreX,coreZ-v)
+  if(!next)return
+  deck=next.deck;active=next.active
+ }
+ x=u;z=v
+}
+function walkHeight(){
+ if(active!==null)return tread(active,x-coreX,coreZ-z)
+ if(deck===3)return floorY(3)+eastRise(x,z)
+ return deck===-2?-6.2:deck===0?elevation(x,z):floorY(deck)
+}
 let last=performance.now(),previousFrame
 function frame(now){
  const dt=Math.min(.075,(now-last)/1000);last=now
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
- const state=[basement,x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
+ const state=[deck,active,x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
- if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
- if(!onUpperWalk&&(f||s))lookout=0;cam.position.set(x,basement?(basement===1?4.75+stairRise(z):1.65):lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
+ if(!topView){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075))
+ for(let i=0;i<steps;i++){move(x+dx/steps,z);move(x,z+dz/steps)}
+ if(f||s)lookout=0;cam.position.set(x,lookout||1.65+walkHeight(),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
   const w=innerWidth*unit/2,h=innerHeight*unit/2
@@ -1214,18 +1234,21 @@ function frame(now){
  }
  map.fillStyle='white';map.textAlign='center';map.font='10px sans-serif'
  for(const [name,u,v] of [['操場',-30,9],['校門',2,62],['信義樓',4,-30],['仁愛樓',55,5],['圖書館',33,-16],['北 ↑',68,-54]])map.fillText(name,u,v)
- if(basement&&!topView){
-  map.clearRect(-116,-90,232,180)
-  map.font='bold 14px sans-serif'
-  map.fillText(basement===1?(z< -4?'健康路側樓梯':'B1 機車區'):'B2 汽車區',0,-14)
-  map.font='12px sans-serif'
-  map.fillText('局部示意 · 選單切換樓層',0,10)
-  map.fillText('按校門回地面',0,32)
-  r.render(garageScene,cam)
-  requestAnimationFrame(frame)
-  return
+ const near=Math.abs(x-coreX)<5&&Math.abs(z-coreZ)<6
+ const floor=deck===-2?'B2':floorName(deck)
+ routeHint.hidden=topView||(!near&&deck===0)
+ routeHint.textContent=active!==null?
+  floorName(active)+' ↔ '+floorName(active+1)+'　'+(z<coreZ-3.24?
+    (Math.abs(x-coreX)<2.04?'橫過平台':x>coreX?'往西橫移上樓 · 往南下樓':'往南上樓 · 往東橫移下樓'):
+    (x>coreX?'往北上階':'往南上階')):
+  floor+'　'+(near?(deck===3?'已到四樓 · 可往連橋':deck===-1?'面向電梯，右側上樓':'面向電梯，右上左下'):deck<0?'地下停車區':'沿廊可走往連橋')
+ if(deck===3&&active===null&&z<30)routeHint.textContent=z>25?'4F　東南轉角 · 高差推估':x>45?'4F　仁愛樓 · 操場在西側':z< -30?'4F　教資中心往南 · 接點推估':'4F　北側連廊往東'
+ if(deck===3&&active===null){
+  map.beginPath()
+  for(const [u,v] of [[coreX,45],[coreX,46.8],[10.5,46.8],[10.5,30.62],[40.2,30.62],[40.2,29.37],[47.12,29.37],[47.12,-26.58],[12.88,-26.58],[12.88,-50.58]])map.lineTo(u,v)
+  map.strokeStyle='#ffdd74';map.lineWidth=2.3;map.stroke()
  }
- map.translate(basement?-74:x,basement?44:z);map.rotate(-yaw);map.beginPath();map.moveTo(0,-8);map.lineTo(-5,5);map.lineTo(5,5);map.closePath();map.fillStyle='#ffda55';map.fill()
+ map.translate(x,z);map.rotate(-yaw);map.beginPath();map.moveTo(0,-8);map.lineTo(-5,5);map.lineTo(5,5);map.closePath();map.fillStyle='#ffda55';map.fill()
  r.render(scene,topView?overhead:cam)
  if(r.shadowMap.autoUpdate)r.shadowMap.autoUpdate=false
  requestAnimationFrame(frame)

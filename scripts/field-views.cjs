@@ -4,10 +4,10 @@ const p=await b.newPage({viewport:{width:1200,height:675}})
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
 await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
-require('node:fs').mkdirSync('references/v023',{recursive:true})
+require('node:fs').mkdirSync('references/v024',{recursive:true})
 await p.addStyleTag({content:'body>*:not(canvas),body:before{display:none!important}'})
-for(let n of [47,48,49,50,45,46,19,36,51,17]){
+for(let n of [44,48,49,51,52,53,54,55]){
 await p.selectOption('select',String(n),{force:true});await p.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>res(true)))))
 if(errors.length)throw Error(errors.join('\n').slice(0,1500))
-await p.screenshot({path:'references/v023/view'+n+'.jpg'});console.log(n)}
+await p.screenshot({path:'references/v024/view'+n+'.jpg'});console.log(n)}
 }finally{await b.close()}})()
