@@ -968,11 +968,13 @@ for(const [z,d] of parking){
 }
 for(let i=-51;i<50;i+=9){if(i< -11&&i%3===0&&Math.abs(i+24)>5&&Math.abs(i-39)>5&&Math.abs(i-9)>5)tree(73,i);if(Math.abs(i-5)>6)tree(-76,i)}
 for(let i=-60;i<65;i+=10)if(Math.abs(i)>15)tree(i,55)
+import {southwest} from './southwest.js'
+southwest(box,block)
 // Public street viewpoints, estimated spacing
 for(const side of [-1,1]){
  box(side*90,-.026,0,18,.05,162,0x646464)
  box(side*90,.003,3,.1,.01,154,0xe4c78b)
- box(side*81,1,0,.32,2,116,side===1?0xbcae90:0xaaa69d)
+ box(side*81,1,side<0?-11.25:0,.32,2,side<0?93.5:116,side===1?0xbcae90:0xaaa69d)
  block(side*81,0,.32,116)
 }
 for(let i=-56;i<58;i+=4){
@@ -983,6 +985,8 @@ for(let i=-56;i<58;i+=4){
 box(0,-.025,-71,162,.045,18,0x636362)
 box(0,.002,-71,162,.009,.1,0xe4c78b)
 box(-48,1,-59,65,2,.35,0xaaa69d);block(-48,-59,65,.35)
+import {garage,stairRise} from './garage.js'
+let basement=0, garageScene
 const views=[
  ['操場朝北 · 信義樓',11,-6,0,.27],
  ['操場朝西 · 雁翔樓',-18,6,Math.PI/2,.16],
@@ -1023,12 +1027,19 @@ const views=[
  ['操場 · 跑道與球場',-2,7.2,0,-Math.PI/2,62],
  ['南側直道 · 朝西',36,25,Math.PI/2,-.14,5.8],
  ['東彎 · 俯看分道',12,-8,-2.32,-.86,28],
- ['西彎 · 俯看分道',-14,-8,2.32,-.86,28]]
+ ['西彎 · 俯看分道',-14,-8,2.32,-.86,28],
+ ['健康路 · 西南角石椅',-70,61.3,1.07,.08],
+ ['永福路 · 車庫外觀',-89,46,-1.05,.17],
+ ['B1 · 機車區（局部示意）',2.1,9,.23,-.15,0,1],
+ ['B2 · 汽車區（局部示意）',-1.5,9,.24,.08,0,2],
+ ['健康路側 · B1 樓梯（局部示意）',2.55,-4.55,0,.14,0,1]]
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
- const [title,a,b,c,d,h]=views[+picker.value]
+ const [title,a,b,c,d,h,level=0]=views[+picker.value]
+ basement=level
+ if(level)garageScene??=garage()
  lookout=h||0;x=a;z=b;yaw=c;pitch=d
  if(topView)toggle()
  picker.selectedIndex=0;picker.blur()
@@ -1059,7 +1070,7 @@ angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'�
 function toggle(){topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
 document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=()=>{
- lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
+ basement=0;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
 onkeydown=e=>{keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
@@ -1074,18 +1085,19 @@ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY
 el.onlostpointercapture=()=>drag=null
 el.onpointermove=e=>{if(drag&&!topView){
  yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.005,-1.3,1.3);drag=[e.clientX,e.clientY]}}
-function free(u,v){return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
+function free(u,v){if(basement)return Math.abs(v)<12.4&&(basement===1?u>.99&&u<4.12:u<-.86&&u>-2.75)
+ return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
 let last=performance.now(),previousFrame
 function frame(now){
  const dt=Math.min(.075,(now-last)/1000);last=now
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
- const state=[x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
+ const state=[basement,x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
  if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
- if(f||s)lookout=0;cam.position.set(x,lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
+ if(f||s)lookout=0;cam.position.set(x,basement?(basement===1?4.75+stairRise(z):1.65):lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
   const w=innerWidth*unit/2,h=innerHeight*unit/2
@@ -1118,7 +1130,18 @@ function frame(now){
  }
  map.fillStyle='white';map.textAlign='center';map.font='10px sans-serif'
  for(const [name,u,v] of [['操場',-30,9],['校門',2,62],['信義樓',4,-30],['仁愛樓',55,5],['圖書館',33,-16],['北 ↑',68,-54]])map.fillText(name,u,v)
- map.translate(x,z);map.rotate(-yaw);map.beginPath();map.moveTo(0,-8);map.lineTo(-5,5);map.lineTo(5,5);map.closePath();map.fillStyle='#ffda55';map.fill()
+ if(basement&&!topView){
+  map.clearRect(-116,-90,232,180)
+  map.font='bold 14px sans-serif'
+  map.fillText(basement===1?(z< -4?'健康路側樓梯':'B1 機車區'):'B2 汽車區',0,-14)
+  map.font='12px sans-serif'
+  map.fillText('局部示意 · 選單切換樓層',0,10)
+  map.fillText('按校門回地面',0,32)
+  r.render(garageScene,cam)
+  requestAnimationFrame(frame)
+  return
+ }
+ map.translate(basement?-74:x,basement?44:z);map.rotate(-yaw);map.beginPath();map.moveTo(0,-8);map.lineTo(-5,5);map.lineTo(5,5);map.closePath();map.fillStyle='#ffda55';map.fill()
  r.render(scene,topView?overhead:cam)
  if(r.shadowMap.autoUpdate)r.shadowMap.autoUpdate=false
  requestAnimationFrame(frame)

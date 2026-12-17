@@ -10,11 +10,44 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await b.newPage({viewport:{width:380,height:250}})
- const src=fs.readFileSync('src/main.js','utf8')+'\nwindow.sample=()=>[x,z,cam.position.y,free(x,z)];'
+ const src=fs.readFileSync('src/main.js','utf8')+'\nwindow.sample=()=>[x,z,cam.position.y,free(x,z)];window.allowed=free;'
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:require('node:path').resolve('src')},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',r=>r.fulfill({body:js,contentType:'application/javascript'}))
  await p.addInitScript(()=>window.requestAnimationFrame=f=>window.tick=f)
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
+ for(const id of [40,41,42,43]){
+  await chooseView(p,String(id))
+  const [pose,canCross,canExit]=await p.evaluate(()=>{
+   tick(performance.now())
+   return [sample(),allowed(0,0),allowed(sample()[0],13)]
+  })
+  assert.ok(pose[3])
+  if(id>=42){
+   assert.equal(pose[2],id===42?4.75:1.65)
+   assert.ok(!canCross&&!canExit)
+   await p.keyboard.down('w')
+   const moved=await p.evaluate(()=>{tick(performance.now()+100);return sample()})
+   assert.ok(moved[1]<pose[1]&&moved[3])
+   await p.keyboard.up('w')
+  }
+ }
+ await chooseView(p,'44')
+ await p.keyboard.down('w')
+ const climb=await p.evaluate(()=>{
+  let t=performance.now()+500
+  for(let i=0;i<18;i++)tick(t+=76)
+  return sample()
+ })
+ await p.keyboard.up('w')
+ assert.equal(climb[2],6.25)
+ assert.ok(climb[3])
+ const back=await p.evaluate(()=>{
+  document.querySelector('footer button:not(#mode)').click()
+  tick(performance.now())
+  return sample()
+ })
+ assert.equal(back[1],77)
+ assert.ok(back[3])
  for(let i=32;i<37;i++){
   await chooseView(p,String(i))
   const pose=await p.evaluate(()=>{tick(performance.now());return sample()})
