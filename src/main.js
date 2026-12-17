@@ -124,7 +124,7 @@ for(const [name,l,t,b,e,n] of roofs){
  const east=name==='仁愛樓'
  if(vertical?(west&&side===1||east&&side===-1):side===(south||lab?-1:1)&&(south||lab||hall||library||north)){
  const wall=south||lab?0xb8b4aa:west?0xe1d7bb:north?0xd3ccb5:0xdad7c9
- const depth=west?1.32:east?1.12:1.7
+ const depth=south?2.6:west?1.32:east?1.12:1.7
  const bays=Math.round(len/(west?4.3:north?5.6:4.9)),span=len/bays
  face(0,1.85,.035,len,3.69,.07,wall)
  face(0,3.52,depth/2,len,.32,depth+.25,wall)
@@ -219,19 +219,19 @@ for(const [name,l,t,b,e,n] of roofs){
  for(let b=0;b<=bars;b++)face(u+ww*(b/bars-.5),1.95,off+.14,.065,wh,.06,white)
  face(u,2.32,off+.15,ww,.065,.06,white)
  face(u-span/2+.16,1.85,depth-.09,.34,3.7,.51,wall)
- // Health Road walk-throughs: open purple rails on 3F, tiled upstand on 4F.
+ // The bridge-side section after the change of level has open purple rails.
  if(south&&k){
   face(u,.014,depth*.53,span,.035,depth-.15,0x585b61)
   face(u,.42,.38,span-.52,.79,.43,0xd8d2c2)
   face(u,.84,.39,span-.46,.06,.48,0xe7d9bb)
   face(u,3.29,depth*.53,1.26,.055,.2,0xf6f3df)
   face(u,3.22,depth-.11,span,.12,.22,0x918c85)
-  if(k===2||k===3){
-   const high=k===3,base=high?.88:.32,paint=high?0xb1b6bb:0x65578b
-   face(u,base/2,depth,span,base,.21,high?0xd8d2c2:0x9c9990)
+  if(k<=3){
+   const base=.32,paint=0x65578b
+   face(u,base/2,depth,span,base,.21,0x9c9990)
    face(u,base,depth,span,.05,.25,light)
    for(let q=0;q<4;q++)face(u+(q/4-.5)*span,(1.23+base)/2,depth,.057,1.23-base,.066,paint)
-   const bars=high?2:4
+   const bars=4
    for(let q=0;q<bars;q++)face(u,1.23-q*(1.23-base)/bars,depth,span,q?.043:.075,q?.055:.092,paint)
    continue
   }
@@ -491,14 +491,14 @@ for(let k=0;k<4;k++){
  for(let j=0;j<12;j++)corner(-35+j*.84,y+2,-4.05,.064,1.7,.12,metal)
 }
 // Stepped west portico and recessed connector
-front(-9,9.4,41,18,3.6,20,stone)
-front(-6,14.8,40,12,7.2,17,stone)
+front(-9,9.4,44,18,3.6,14,stone)
+front(-6,14.8,42.75,12,7.2,11.5,stone)
 front(-3,19,42,6,7,8,light)
 for(let j=0;j<7;j++)front(-3,22.5+j*.12,42,5.8,.08,7.8,metal)
 for(const u of [-12,-6,-1.25,10]){
  front(u,4,50,.65,8,1,light);block(gate+u,50,.65,1)
 }
-for(const y of [3.45,7.45])front(-6,y,40,12,.4,19,light)
+for(const y of [3.45,7.45])front(-6,y,43.25,12,.4,12.5,light)
 front(-9,8.9,51.05,18,2.6,.15,0x464449)
 for(let j=0;j<7;j++)front(-.3-j*2.88,8.9,51.2,.48,2.6,.38,stone)
 for(const y of [7.65,8.48,9.31,10.1,11.62])front(-9,y,51.42,18.3,.18,1,light)
@@ -538,27 +538,30 @@ for(const y of [3.4,7.1,10.8]){
 }
 front(10,8.8,49,.62,17.6,1.2,stone)
 // 00:09 — courtyard side of the entrance. Perforated stair enclosure on the west.
-front(-7.8,10.45,32.6,8.4,20.9,4.8,stone)
+front(-7.8,1.8,32.6,8.4,3.6,4.8,stone)
+front(-7.8,12.25,36.95,8.4,17.3,.25,stone)
 block(gate-7.8,32.6,8.4,4.8)
 front(-7.8,19.55,32.5,8.65,3.25,5.45,light)
 for(let i=0;i<5;i++){
- const y=1.81+i*3.48
- // Return of the screen visible from the track.
+ const y=1.81+i*3.7
+ if(!i){
  front(-3.57,y,32.54,.08,3.07,4.42,0x56504a)
  for(let j=0;j<12;j++)front(-3.49,y-1.46+j*.265,32.54,.16,.117,4.48,light)
  for(let j=0;j<16;j++)front(-3.49,y,30.32+j*.296,.18,3,.125,light)
  front(-3.46,y-1.65,32.54,.22,.39,4.6,stone)
+ }
  front(-7.8,y,30.1,7.66,3.07,.16,0x56504a)
  for(let j=0;j<12;j++)front(-7.8,y-1.46+j*.265,29.96,7.77,.117,.23,light)
  for(let j=0;j<26;j++)front(-11.56+j*.30,y,29.97,.125,3,.25,light)
  front(-7.8,y-1.65,30,8.46,.39,.56,stone)
 }
 for(const u of [-11.79,-3.81])front(u,8.9,29.94,.48,17.8,.65,light)
+import {galleryDetails,galleryFree} from './gallery.js'
+galleryDetails(box,gate)
 // Purple steel screen and bridge floors
 const steel=0x74748d
 for(const y of [3.55,7.25,10.95,14.65]){
  front(3.3,y,31.2,14.1,.26,3.4,steel)
- for(let j=0;j<6;j++)front(3.3,y+j*.18,29.42,13.8,.032,.055,0xa5a5ba)
 }
 for(let i=0;i<=16;i++)front(-3.5+i*.85,9.1,29.35,.092,11.6,.23,steel)
 for(let i=0;i<42;i++)front(3.3,3.65+i*.27,29.36,13.6,.019,.04,0x8c88a5)
@@ -568,6 +571,16 @@ for(const u of [-3.4,10]){
 for(let j=0;j<4;j++){
  front(4.6,3.15,33+j*4.5,10.7,.24,.38,light)
  for(const u of [1,7])front(u,3.01,33+j*4.5,1.35,.06,.22,0xfff8d8)
+}
+// Freestanding display board in the through hall (B1 frames 45–55).
+box(6.55,.14,39,.68,.28,4.35,0x424142)
+block(6.55,39,.68,4.35)
+for(const v of [37,38,39,40,41])box(6.55,1.32,v,.07,2.45,.07,steel)
+box(6.55,1.52,39,.11,1.54,4.1,0x287158)
+for(const h of [.74,2.31])box(6.55,h,39,.15,.073,4.22,0x65578b)
+for(const s of [-1,1])for(let j=0;j<4;j++){
+ box(6.55+s*.064,1.59,37.56+j*.84,.012,.72,.52,j===1?0xe8cea1:0xe2e3dd)
+ for(let n=0;n<4;n++)box(6.55+s*.073,1.79-n*.092,37.56+j*.84,.008,.013,.35,0x868882)
 }
 // Entrance viewed from Jiankang Road in Let Your Light Shine 00:37.
 front(-9,5.53,49.5,5.38,3.27,.2,0x494142)
@@ -1093,9 +1106,14 @@ const views=[
  ['永福路 · 車庫外觀',-89,46,-1.05,.17],
  ['B1 · 機車區（局部示意）',2.1,9,.23,-.15,0,1],
  ['B2 · 汽車區（局部示意）',-1.5,9,.24,.08,0,2],
- ['健康路側 · B1 樓梯（局部示意）',2.55,-4.55,0,.14,0,1],
+ ['健康路側 · B1 樓梯（局部示意）',3.32,-4.55,0,.14,0,1],
  ['健康路側 · 三樓看操場',-28.4,30.51,-.72,-.33,9.05,0,true],
- ['健康路側 · 四樓沿廊',-29.5,30.7,-1.39,-.14,12.75,0,true]]
+ ['健康路側 · 四樓沿廊',-29.5,30.7,-1.39,-.14,12.75,0,true],
+ ['二樓 · 洗手臺與走廊',-26,30.59,-1.46,-.07,5.35,0,true],
+ ['四樓 · 紫色連橋往電梯',10.6,30.7,Math.PI/2,-.08,12.75,0,true],
+ ['三樓 · 電梯前平台',-5.65,30.42,Math.PI,-.23,9.05,0,true],
+ ['二樓 · 東棟往操場',23,30.68,.56,-.22,5.35,0,true],
+ ['B1 · 電梯與樓梯入口',2.64,-2,.065,.03,0,1]]
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
@@ -1150,8 +1168,8 @@ el.onlostpointercapture=()=>drag=null
 el.onpointermove=e=>{if(drag&&!topView){
  yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.005,-1.3,1.3);drag=[e.clientX,e.clientY]}}
 function free(u,v){
- if(onUpperWalk)return u>-69&&u< -12&&v>30.32&&v<30.87
- if(basement)return Math.abs(v)<12.4&&(basement===1?u>.99&&u<4.12:u<-.86&&u>-2.75)
+ if(onUpperWalk)return galleryFree(u,v)
+ if(basement)return Math.abs(v)<12.4&&(basement===1?u<4.0&&u>(v< -5.4?2.82:.99):u<-.86&&u>-2.75)
  return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
 let last=performance.now(),previousFrame
 function frame(now){

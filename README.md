@@ -1,4 +1,4 @@
-# 家齊高中校園漫遊 v0.22
+# 家齊高中校園漫遊 v0.23
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
 
@@ -156,3 +156,7 @@ node scripts/audit.cjs 由 src/main.js 重新產生修正後俯視，node script
 ## v0.22 實拍外觀校正
 
 目前共 47 個視角。選「健康路側 · 三樓看操場」或「健康路側 · 四樓沿廊」可在局部走廊水平移動，選校門回地面。執行 `node scripts/field-views.cjs` 可在 references/v022 產生八張模型預覽。實拍原檔未嵌入網站。
+
+## v0.23 縮時影片與連橋
+
+選「四樓 · 紫色連橋往電梯」按 W 可從橋東端走到西側電梯平台並繼續沿廊走。全校共有 52 個視角。樓層仍由選單切換。原片逐格索引在本機 references/review23/index.html，模型截圖可用 node scripts/field-views.cjs 產生至 references/v023。

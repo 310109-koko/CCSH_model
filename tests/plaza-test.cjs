@@ -29,6 +29,24 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   assert.ok(after[0]>before[0]&&after[3]&&!crossRail)
   assert.equal(after[2],height)
  }
+ for(const id of [47,48,49,50,51]){
+  await chooseView(p,String(id))
+  const valid=await p.evaluate(()=>{tick(performance.now());return sample()[3]})
+  assert.ok(valid,'invalid spawn '+id)
+ }
+ await chooseView(p,'48')
+ await p.keyboard.down('w')
+ await p.keyboard.down('Shift')
+ const traverse=await p.evaluate(()=>{
+  const t=performance.now()+500
+  const path=[]
+  for(let i=0;i<40;i++){tick(t+i*76);path.push(sample())}
+  return path
+ })
+ await p.keyboard.up('Shift')
+ await p.keyboard.up('w')
+ assert.ok(traverse.every(q=>q[3]&&q[2]===12.75))
+ assert.ok(traverse[0][0]>9&&traverse.at(-1)[0]<-12)
  for(const id of [40,41,42,43]){
   await chooseView(p,String(id))
   const [pose,canCross,canExit]=await p.evaluate(()=>{

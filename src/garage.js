@@ -29,15 +29,31 @@ export function garage(){
   part(2.55,3.1+h,z+.12,4.2,.012,.032,0x4e4942)
  }
  part(2.55,3.85,-10.92,4.2,1.5,3.84,gray)
- for(const x of [.54,4.56]){
+ for(const x of [2.49,4.22]){
   part(x,4.05,-7.5,.16,4.1,3,white)
   const bar=new T.Mesh(new T.CylinderGeometry(.036,.036,3.36,10),new T.MeshStandardMaterial({color:0x88898b}))
-  bar.position.set(x+(x<1?.17:-.17),4.8,-7.5)
+  bar.position.set(x+(x<3?.17:-.17),4.8,-7.5)
   bar.rotation.x=-Math.atan2(3,1.5);room.add(bar)
  }
  part(2.55,6.25,-12.75,4.25,3.3,.1,0xc4d6d8)
- for(let i=0;i<=17;i++)part(.425+i*.25,6.25,-12.6,.106,3.35,.28,0x696355)
- for(let i=0;i<=13;i++)part(2.55,4.6+i*.25,-12.6,4.36,.11,.28,0x696355)
+ // Blue lift beside the stair opening, seen at the start of the B1 clip.
+ part(1.31,4.65,-5.88,2.3,3.1,.19,white)
+ part(5.98,4.65,-5.88,3.82,3.1,.19,white)
+ part(2.49,4.65,-7.54,.17,3.1,3.27,white)
+ part(3.29,5.91,-5.88,1.85,.58,.19,white)
+ part(4.22,4.65,-7.54,.17,3.1,3.27,white)
+ part(1.02,4.69,-5.73,.2,.25,.07,0x555658)
+ for(const s of [-1,1]){
+  part(1.36+s*.4,4.23,-5.76,.776,2.26,.1,0x209abb)
+  part(1.36+s*.3,4.59,-5.699,.21,1,.026,0x152f39)
+  part(1.36+s*.86,4.27,-5.73,.1,2.34,.14,0x777d80)
+ }
+ part(1.36,5.39,-5.72,1.8,.12,.16,0x777d80)
+ part(2.38,4.38,-5.73,.13,.48,.12,0x696966)
+ // B1 frames 20–32: solid lower return, ventilation openings above.
+ part(2.55,5.24,-12.51,4.25,1.32,.2,white)
+ for(let i=0;i<=17;i++)part(.425+i*.25,6.89,-12.6,.106,2.06,.28,0x696355)
+ for(let i=0;i<=8;i++)part(2.55,5.9+i*.25,-12.6,4.36,.11,.28,0x696355)
  for(let i=0;i<4;i++){
   part(.48,4.86+i*.24,-10.8,.055,.066,3.65,0x65568b)
   part(.48,5.1,-9.05-i*1.17,.065,1.08,.065,0x65568b)
@@ -77,7 +93,7 @@ export function garage(){
  for(let i=-12;i<=12;i++)part(.12,3.6,i,.065,1,.065,rail)
  for(let i=-10;i<=10;i++){
   part(6.5,3.11,i,2.8,.018,.045,white)
-  if(i%3===0)continue
+  if(i%3===0||i===-7||i===-5)continue
   const z=i+.5
   part(6.4,3.57,z,1.48,.4,.53,i%2?0x393b48:0x80524c)
   part(6.7,3.83,z,.85,.14,.48,0x27282a)
