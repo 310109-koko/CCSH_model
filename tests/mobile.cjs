@@ -36,7 +36,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await touch('End');await wait()
  }
  await pinch();assert.ok(await p.locator('#resetView').isVisible())
- await p.tap('#resetView');await p.tap('#mode');await wait()
+ await p.tap('#resetView');await p.waitForSelector('#resetView',{state:'hidden'});await p.tap('#mode');await p.waitForSelector('.air .tag');await wait()
  assert.equal(await p.locator('#pad').isVisible(),false)
  const initial=await tags()
  await pinch()
@@ -47,23 +47,28 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.ok(Math.abs((pan[0][0]-zoomed[0][0])*3.9-40)<1)
  assert.ok(Math.abs((pan[0][1]-zoomed[0][1])*8.44-65)<1)
  await shot('air')
- await p.tap('#resetView');await wait();assert.deepEqual(await tags(),initial)
- await p.tap('#angle');await pinch();await shot('tilt')
- await p.tap('#mode')
+ await p.tap('#resetView')
+ // On software WebGL, two animation callbacks can run before the tap is
+ // dispatched. Wait for the actual projected labels, not an arbitrary delay.
+ await p.waitForFunction(expected=>[...document.querySelectorAll('.tag')].every((t,i)=>
+  parseFloat(t.style.left)===expected[i][0]&&parseFloat(t.style.top)===expected[i][1]),initial)
+ assert.deepEqual(await tags(),initial)
+ await p.tap('#angle');await p.waitForFunction(()=>document.querySelector('#angle').textContent==='切換正俯視');await pinch();await shot('tilt')
+ await p.tap('#mode');await p.waitForSelector('#pad')
  await touch('Start',joy);await wait();await touch('Cancel');await wait()
  const stopped=await state();await wait();assert.deepEqual(await state(),stopped)
  await p.setViewportSize({width:844,height:390});await shot('landscape')
  for(const width of [320,360,430]){
   await p.setViewportSize({width,height:740});await wait()
   assert.equal(await p.locator('footer button:visible').count(),1)
-  await p.tap('#more')
+  await p.tap('#more');await p.waitForSelector('.expanded select')
   assert.equal(await p.locator('footer button:visible').count(),5)
   assert.ok(await p.locator('select').isVisible())
   for(const button of await p.locator('footer button').all()){
    const rect=await button.boundingBox()
    assert.ok(rect.x>=0&&rect.x+rect.width<=width,JSON.stringify([width,rect,await p.evaluate(()=>[innerWidth,visualViewport.width,document.body.scrollWidth])]))
   }
-  await p.tap("#more")
+  await p.tap("#more");await p.waitForSelector("select",{state:"hidden"})
  }
  assert.deepEqual(errors,[])
  console.log('Mobile multitouch, walking, pan, zoom, reset and layout passed')
