@@ -8,6 +8,7 @@ const chooseView = (page, value) => page.evaluate(id => {
 const {chromium}=require('playwright-core');
 (async()=>{const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
 const p=await b.newPage({viewport:{width:480,height:300}})
+await require('./movement-page.cjs')(p)
 await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f;const tr=CanvasRenderingContext2D.prototype.translate;CanvasRenderingContext2D.prototype.translate=function(x,z){window.pos=[x,z];tr.call(this,x,z)}})
 await p.goto('file://'+process.cwd()+'/index.html')
 await p.keyboard.down('Shift');await p.keyboard.down('w')
