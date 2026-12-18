@@ -1,5 +1,7 @@
 # 臺南家齊高中 3D 校園漫遊
 
+> **逃脫遊戲測試版：** 請參閱 [GAME_DEMO.md](GAME_DEMO.md)。此版本在校園漫遊上加入短篇懸疑解謎流程。
+
 **[開啟校園漫遊](https://timcsy.github.io/CCSH_model/)**　·　[建模進度](docs/建模進度.md)　·　[部署狀態](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
 
 用手機或電腦瀏覽器就能逛校園。可以從健康路校門穿過穿堂到操場，也可以切換鳥瞰，從上方看忠孝樓、仁愛樓、信義樓和圖書館的相對位置。模型用 Three.js 建立，開啟網頁不需要安裝 Blender。

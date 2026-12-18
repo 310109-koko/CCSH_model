@@ -62,4 +62,9 @@ header,.air:before,#touchTip{pointer-events:none}
 <div id="pad" aria-label="移動搖桿"><span></span></div>
 <button id="resetView" hidden>重設縮放</button>
 
-<script src="campus.js"></script></html>
+<div id="story" class="story"><section class="story-card"><small>CCSH / AFTER HOURS</small><h1 id="storyTitle">最後一堂晚自習</h1><p id="storyText">晚自習結束後，你在空教室醒來。校門已鎖，廣播卻傳來自己的名字。找出離開這裡的方法。</p><div id="storyActions"><button id="storyStart">開始逃脫</button></div><p class="story-help">WASD 移動・滑鼠拖曳轉向・靠近線索按 E 調查</p></section></div>
+<style>
+.story{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(180deg,#081a1bcc,#091311b8);backdrop-filter:blur(3px);color:#f4eee0}.story-card{width:min(520px,calc(100vw - 36px));padding:30px;background:#101d1deb;border:1px solid #c6efbc55;border-radius:18px;box-shadow:0 18px 90px #0009}.story-card small{color:#c6efbc;letter-spacing:2px}.story-card h1{font-size:clamp(25px,5vw,38px);margin:12px 0}.story-card p{line-height:1.8;color:#e1e2d9}.story-card button{background:#c6efbc;color:#15332d;padding:11px 18px;font-weight:700}.story-help{font-size:12px!important;color:#b4c4bc!important}.story.hide{display:none}#storyHint{position:fixed;z-index:8;left:50%;bottom:100px;transform:translateX(-50%);background:#101d1deb;border:1px solid #c6efbc77;border-radius:12px;padding:12px 18px;color:#fff2c7;text-align:center;pointer-events:none}#storyHint[hidden]{display:none}#storyStatus{position:fixed;z-index:8;top:80px;left:18px;background:#101d1deb;color:#e9e5d8;border-radius:10px;padding:10px 14px;line-height:1.6}
+@media(max-width:650px){#storyStatus{top:60px;left:10px;font-size:12px}#storyHint{bottom:85px;width:max-content;max-width:90vw}}
+</style><div id="storyStatus" hidden></div><div id="storyHint" hidden></div>
+<script src="campus.js"></script><script src="story.js"></script></html>

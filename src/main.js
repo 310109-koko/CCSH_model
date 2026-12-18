@@ -1625,6 +1625,7 @@ function walkHeight(){
 let last=performance.now(),previousFrame
 function frame(now){
  const dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now
+ window.__campusPlayer={x,z,deck}
  const f=nav.forward+Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=nav.right+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
