@@ -1,0 +1,498 @@
+import * as T from 'three'
+// Locations based on 20261217_162848, 163307, 164050. Coordinates are
+// visual estimates. Furniture heights are relative to each finished floor.
+const stone=0xaaa59b, metal=0x4f5253, wood=0x985e39, ivory=0xe2ddd0
+function plant(b,x,z,y=0){
+ b(x,y+.14,z,.29,.28,.27,0x934735)
+ b(x,y+.27,z,.34,.06,.32,0xb4644c)
+ for(let i=0;i<8;i++)b(x+.12*Math.cos(i*2.4),y+.36+(i%3)*.067,z+.11*Math.sin(i*2.4),.104,.13+i*.019,.09,i%2?0x497443:0x72914b)
+}
+function table(b,x,z,w,d,h,c){
+ b(x,h,z,w,.064,d,c)
+ for(const a of [-1,1])for(const s of [-1,1])b(x+a*(w/2-.065),h/2,z+s*(d/2-.065),.039,h,.039,metal)
+}
+function chair(b,x,z,s){
+ table(b,x,z,.44,.43,.435,0xae9674)
+ for(const i of [-1,1])b(x+i*.19,.62,z+s*.2,.024,.52,.025,metal)
+ b(x,.75,z+s*.2,.42,.21,.032,0xb69f7c)
+}
+// 162848 00:57–01:25. A low path runs outside the raised brick court.
+// Heights are relative to the model ground. Rise estimated from the kerb.
+export function pavingHeight(x){
+ return x<=-49?.416:.076
+}
+export function streetWalk(b,block){
+ const edge=0xbdbab0
+ // Clip the paving at the separate raised platform.
+ for(let i=0;i<121;i++){
+  const dx=i<40?19/40:39/81,x=i<40?-68+(i+.5)*dx:-49+(i-39.5)*dx,h=pavingHeight(x)
+  b(x,h/2-.002,50.3,dx,h-.004,5.76,0xc47c5c)
+
+  for(let j=0;j<24;j++)b(x-dx/2+j%2*dx/2,h,47.54+j*.24,.009,.005,.233,0xc5987e)
+  if(i<40?i%3===0:(i-40)%3===0){
+   const length=Math.min(3,(i<40?40:121)-i)*dx
+   for(let j=0;j<=24;j++)b(x+(length-dx)/2,h+.001,47.42+j*.24,length,.004,.009,0xbd8569)
+  }
+ }
+ b(-26.8,.064,53.5,33.6,.075,.64,stone)
+ b(-26.8,.06,55.34,33.6,.1,2.87,0x61533e)
+ b(-26.8,.11,53.87,33.6,.18,.14,0xb4ada3)
+ for(let i=6;i<40;i++){
+  const x=-49.5+i
+  b(x,.105,53.5,.016,.008,.63,metal)
+  if(i%4===0)for(let j=0;j<12;j++)b(x+j*.036,.109,53.52,.018,.008,.39,metal)
+  for(let j=0;j<3;j++)b(x+j*.32,.22+(i%4)*.035,56.6,.36,.41,.64,j?0x4a653e:0x687e47)
+ }
+ // A break in the kerb allows the camera to leave the red pavers.
+ b(-54.8,.034,54.33,22.4,.072,2.3,edge)
+ b(-72.45,.033,55.5,12.9,.072,2.22,edge)
+ b(-79.63,.033,52.66,1.45,.072,7.88,edge)
+ function parapet(x,z,w,d,h){
+  b(x,h/2,z,w,h,d,edge)
+  b(x,h+.025,z,w+.036,.05,d+.036,0xb6b2a6)
+  block(x,z,w,d)
+ }
+ // 162848 01:15–01:28. The raised return and the lower path have
+ // separate edges. Leave the first part open before the planter begins.
+ b(-48.77,.05,50.39,.46,.06,5.97,edge)
+ b(-57.5,.211,53,17,.422,.4,stone)
+ b(-49.1,.211,50.13,.22,.422,5.52,stone)
+ block(-57.5,53.08,17,.18)
+ block(-49.1,50.13,.2,5.52)
+ parapet(-57.1,53.045,6.2,.22,1.08)
+ b(-57.1,.56,52.55,6.2,.3,.77,0x574c3f)
+ for(let j=0;j<17;j++){
+  const x=-60+j*.36
+  b(x,.91+j%3*.045,52.58,.39,.54,.68,j%2?0x54733c:0x456335)
+  for(let k=0;k<3;k++)b(x+.11*Math.sin(j+k),1.19+.12*Math.cos(j*k),52.73+.18*Math.cos(j+k),.14,.17,.13,k===1&&j%3===0?0xb3698a:0x72924d)
+ }
+ block(-57.1,52.55,6.2,.77)
+ // Deep lintel, piers and shaded platform beside the side entrance.
+ b(-55.4,3.53,49.22,13,.32,5.48,stone)
+ b(-55.4,3.23,51.72,13,.51,.48,0x857f76)
+ for(const x of [-49.28,-55.25,-61.42]){
+  b(x,1.75,51.72,.51,3.5,.51,stone)
+  b(x,3.16,49.07,.51,.46,5.4,stone)
+  for(let i=1;i<6;i++)b(x,.54*i,51.72,.516,.013,.516,0x79756f)
+  block(x,51.72,.51,.51)
+ }
+ for(const x of [-52.15,-58.25]){
+  b(x,3.31,49.45,1.22,.085,.23,ivory)
+  for(const dz of [0,.16])b(x,3.1,51.21+dz,5.96,.085,.085,metal)
+ }
+ for(const x of [-53.22,-52.66]){
+  for(const h of [.52,1.09])b(x,h,50.77,.54,.065,.45,0x718689)
+  for(const d of [-.23,.23])b(x+d,.8,50.77,.049,.57,.45,0x536669)
+  block(x,50.77,.54,.45)
+ }
+ plant(b,-49.66,51.52,.416)
+ plant(b,-54.41,51.82,.416)
+ parapet(-66.38,53.63,.24,1.2,.96)
+ parapet(-71.44,54.21,10.36,.22,.31)
+ b(-71.45,.26,53.45,10.34,.26,1.3,0x584839)
+ for(let j=0;j<36;j++){
+  const x=-76.44+j*.286
+  for(let k=0;k<3;k++)b(x,.49+Math.sin(j+k)*.052,53.07+k*.354,.35,.35,.39,[0x466043,0x536b48,0x688249][(j+k)%3])
+ }
+ block(-71.45,53.45,10.34,1.3)
+ parapet(-57.39,55.41,17.1,.19,.42)
+ for(let i=0;i<46;i++)b(-49.04-i*.37,1.22,55.42,.245,1.6,.39,stone)
+ b(-57.39,.18,55.19,17.1,.038,.04,metal)
+ b(-57.39,.249,55.19,17.1,.034,.037,metal)
+ parapet(-65.89,56.13,.2,1.6,.92)
+ parapet(-72.2,56.86,12.7,.22,.4)
+ // Narrow planted strip, enclosing bars and the drain at the turn.
+ b(-54.8,.065,56.58,22.4,.12,1.93,0x61533e)
+ for(let i=0;i<22;i++)b(-65.4+i*.68,.38,56.15,.74,.62,.86,0x54694a)
+ for(let i=0;i<=28;i++)b(-48.56+i*.176,.99,55.39,.056,1.98,.083,0x34393d)
+ block(-46.1,55.39,4.96,.09)
+ b(-46.1,1.96,55.39,4.96,.085,.09,0x34393d)
+ b(-46.1,1.4,55.32,1.74,.22,.038,0xebbe45)
+ // Recessed windows and doors between the piers, with high transoms.
+ for(let i=0;i<7;i++){
+  const x=-17.5-6.55*i
+  b(x,1.78,46.12,.69,3.56,.85,0x9c9990)
+  for(let j=1;j<7;j++)b(x,.5*j,46.12,.694,.014,.854,0x807e79)
+  block(x,46.12,.69,.85)
+  b(x-3.275,3.42,45.38,6.55,.39,2.36,stone)
+  const mid=x-3.275
+  b(mid,1.64,44.47,6.55,3.28,.37,stone)
+  b(mid,1.95,44.68,5.82,2.12,.05,0x637480)
+  for(let j=0;j<=6;j++)b(mid-2.91+j*.97,1.95,44.734,.06,2.18,.066,ivory)
+  for(const y of [.86,2.37,3.03])b(mid,y,44.735,5.87,.074,.085,ivory)
+  if(i===0||i===3||i===5){
+   b(mid,1.21,44.8,1.91,2.33,.13,0x525e5a)
+   for(let k=-1;k<=1;k++)b(mid+k*.94,1.21,44.89,.066,2.39,.07,ivory)
+   for(const k of [-1,1])b(mid+k*.1,1.09,44.97,.039,.35,.047,metal)
+  }
+ }
+ // Red scooter corner, hose cabinet, grouped floor condensers.
+ const fan=new T.CylinderGeometry(1,1,1,24).rotateX(Math.PI/2)
+ for(const [x,z,y] of [[-20,44.98,2.27],[-30,45.15,.12],[-33.2,45.14,.99],[-34.42,45.14,.99],[-41,45.12,.14],[-42.4,45.12,.14],[-51,45.12,.14],[-52.4,45.12,.14]]){
+  b(x,y+.47,z,1.16,.88,.57,ivory)
+  b(x-.1,y+.46,z+.294,.366,.366,.023,metal,fan)
+  for(let i=-7;i<=7;i++)b(x-.1,y+.46+i*.046,z+.312,.752,.011,.018,ivory)
+  b(x-.1,y+.46,z+.331,.082,.082,.024,ivory,fan)
+  b(x+.47,y+.68,z+.293,.104,.052,.029,0x607c97)
+  b(x+.55,y+.91,z-.12,.047,1.02,.049,ivory)
+  for(const sign of [-1,1])b(x+sign*.4,y,z,.075,.094,.77,metal)
+  if(y<1.8)block(x,z,1.18,.78)
+ }
+ b(-29,1.12,45.67,.84,2.18,.57,0xbcbdb8)
+ for(let j=0;j<4;j++)b(-28.62+j*.11,1.02,46.01,.041,1.85,.045,j%2?metal:0x985045)
+ const wheel=new T.CylinderGeometry(1,1,1,20).rotateZ(Math.PI/2)
+ const shell=new T.SphereGeometry(1,16,10)
+ for(const x of [-18.5,-19.5,-22,-23,-29.8]){
+  const c=x===-29.8?0xb33033:x===-22?ivory:0x414343
+  for(const z of [46.76,47.94]){
+   b(x,.32,z,.154,.241,.241,0x242427,wheel)
+   b(x,.32,z,.166,.148,.148,metal,wheel)
+  }
+  b(x,.41,47.34,.43,.105,1.34,metal)
+  b(x,.61,46.98,.305,.244,.59,c,shell)
+  b(x,.81,47.01,.282,.116,.47,0x343239,shell)
+  b(x,.77,47.8,.247,.411,.18,c,shell)
+  b(x,1.12,47.88,.73,.065,.08,metal)
+  b(x,1.1,47.9,.24,.146,.156,c,shell)
+  b(x,1.11,48.028,.162,.079,.044,ivory,shell)
+  for(const s of [-1,1]){
+   b(x+s*.32,1.23,47.91,.022,.24,.022,metal)
+   b(x+s*.32,1.35,47.91,.091,.047,.039,metal,shell)
+  }
+  block(x,47.34,.62,1.7)
+ }
+ const tyre=new T.TorusGeometry(.33,.024,6,24).rotateY(Math.PI/2)
+ for(const x of [-50,-50.71]){
+  for(const z of [46.84,47.95]){
+   b(x,.43,z,1,1,1,0x333635,tyre)
+   for(let i=0;i<6;i++)b(x,.43,z,.009,.648,.009,metal)[0].makeRotationX(i*Math.PI/6).scale(new T.Vector3(.009,.648,.009)).setPosition(x,.43,z)
+  }
+  for(const [z,y,a,len] of [[47.14,.43,0,.6],[47.02,.68,-.94,.62],[47.41,.89,0,.64],[47.3,.69,1.22,.63],[47.58,.66,-.91,.61],[47.83,.78,1.24,.75]]){
+   b(x,y,z,.035,.035,len,0x495356)[0].makeRotationX(a).scale(new T.Vector3(.035,.035,len)).setPosition(x,y,z)
+  }
+  b(x,1.135,47.71,.56,.038,.04,metal)
+  b(x,.99,47.2,.187,.064,.21,metal)
+  block(x,47.4,.58,1.86)
+ }
+
+}
+export const officeEdge=40.55
+export function secondStudy(b){
+ // The tables face the sign backing across the void, with the bridge aisle behind.
+ // 163307 00:41–49. Wall behind the trolley, opening past the far table.
+ b(-10.19,1.7,37.69,.22,3.4,5.92,stone)
+ b(-10.05,1.67,37.52,.06,.95,2.67,0xddd5bf)
+ b(-10,1.67,37.52,.052,.85,2.56,0x99394a)
+ for(let j=0;j<3;j++)b(-9.967,1.48+j*.17,37.52,.012,.033,2.13,0xeadbbf)
+ for(const x of [-8.71,-6.66]){
+  table(b,x,39.49,.86,1.41,.77,0x964752)
+  for(const dx of [-.36,.36])b(x+dx,.31,39.49,.045,.05,1.31,0x86434c)
+  chair(b,x,38.52,-1)
+ }
+ for(const x of [-8.02,-7.42])table(b,x,39.49,.51,1.36,.42,0x494749)
+ table(b,-9.6,38.45,.57,.99,.22,wood)
+ for(const x of [-9.83,-9.37])b(x,.54,38.92,.044,.72,.04,metal)
+ b(-9.6,.9,38.92,.5,.044,.04,metal)
+ for(const x of [-9.8,-9.4])for(const z of [38.06,38.84])b(x,.085,z,.08,.17,.15,0x383637)
+ for(let j=0;j<5;j++)for(let i=0;i<7;i++){
+  const u=-9.73+i*.45,h=.4+j*.48
+  b(u,h,43.59,.444,.469,.08,0x888782)
+  for(let n=0;n<3;n++)b(u,h+.08+n*.034,43.54,.11,.012,.016,metal)
+ }
+ b(-9.93,.88,39.55,.25,1.76,.7,ivory)
+ for(const dz of [-.16,.16])b(-9.79,1.57,39.55+dz,.045,.12,.12,0xa03e41)
+}
+export function readingBay(b){
+ // 163307 01:39–02:06. Keep an east-west aisle between court seating
+ // and the copier, high windows, armchairs and angled newspaper display.
+ const wall=0xaaa59b,rail=0x544c60
+ // 01:51–01:59. The sink and square table share the corridor line.
+ for(const [left,right,front] of [[-20.14,-15.3,31.55],[-15.3,-10.304,29.77]]){
+  const mid=(left+right)/2,depth=39.16-front
+  b(mid,-.098,front+depth/2,right-left,.244,depth,0x585b61)
+  b(mid,3.39,front+depth/2,right-left,.12,depth,wall)
+ }
+ for(const [x,z] of [[-19.98,31.65],[-15.3,29.94],[-10.51,29.94]]){
+  b(x,1.67,z,.38,3.34,.37,wall)
+  b(x,3.1,(39.08+z)/2,.44,.48,39.08-z,stone)
+ }
+ function edge(x,z,len,turn=false){
+  const bar=(offset,y,w,h,d,c)=>turn?b(x,y,z+offset,d,h,w,c):b(x+offset,y,z,w,h,d,c)
+  bar(0,.29,len,.58,.15,stone)
+  for(const h of [.65,.86,1.08])bar(0,h,len,.05,.05,rail)
+  const n=Math.ceil(len/1.05)
+  for(let i=0;i<=n;i++)bar(len*(i/n-.5),.83,.046,.62,.05,rail)
+ }
+ edge(-17.72,31.65,4.84)
+ edge(-15.3,30.78,1.74,true)
+ edge(-12.802,29.91,4.996)
+ for(const x of [-17.64,-12.94]){
+  b(x,3.28,34.88,1.22,.065,.16,0xfff6df)
+  b(x,3.28,x< -15.3?32.38:31.69,1.22,.065,.16,0xfff6df)
+ }
+ // 01:44. Diagonal stays across the bay behind the first round table.
+ for(let j=0;j<6;j++)for(const sign of [-1,1])for(let i=0;i<14;i++){
+  const f=(i+.5)/14
+  b(-15.04+(j+f)*.72,.93+sign*(f-.5)*.64,29.97,.056,.047,.033,rail)
+ }
+ // 01:41 and 01:49. Floor bands and wall joints.
+ b(-15.2,.033,35.66,9.77,.017,.36,0xbab3a4)
+ for(let i=0;i<24;i++)b(-19.9+i*.4,.027,i<12?35.28:34.44,.009,.005,i<12?7.38:9.06,0x777778)
+ for(let i=0;i<23;i++)b(i<4?-12.81:-15.2,.027,30.04+i*.4,i<4?4.94:9.77,.005,.009,0x777778)
+ // Office-side transoms and black kick plate.
+ b(-15,1.67,39.09,10.48,3.34,.14,wall)
+ b(-15,.075,38.99,10.48,.15,.07,metal)
+ b(-12.49,2.41,38.995,5.1,.79,.055,0x617171)
+ for(let j=0;j<9;j++)b(-15+j*.625,2.41,38.95,.044,.84,.05,ivory)
+ for(const h of [2.01,2.82])b(-12.5,h,38.95,5.06,.05,.05,ivory)
+ for(let i=1;i<=4;i++)b(-15,.49*i,39.01,10.43,.011,.017,0x80786e)
+ b(-11.4,.25,38.41,.12,.5,.12,metal)
+ for(let j=-7;j<=7;j++)b(-11.4,.56,38.41+j*.04,2*Math.sqrt(.31**2-(j*.04)**2),.042,.041,0xcdac81)
+ // West wall begins past the corridor opening.
+ b(-20.03,1.67,36.73,.21,3.34,4.86,wall)
+ b(-19.89,1.69,36.69,.068,1.55,4.21,0x5c696a)
+ for(let j=0;j<=6;j++)b(-19.84,1.69,34.62+j*.69,.06,1.57,.053,wood)
+ for(const x of [-14.34,-13.91,-13.49,-11.67,-11.21,-10.77,-9.35,-8.93,-8.51,-8.09,-7.68])plant(b,x,30.18)
+ for(const x of [-9.87,-12.34]){
+  for(let j=-8;j<=8;j++)b(x,.76,31.35+j*.065,2*Math.sqrt(.556**2-(j*.065)**2),.048,.066,0x58716f)
+  b(x,.38,31.35,.094,.76,.094,metal)
+  b(x,.047,31.35,.54,.07,.54,metal)
+  for(const s of [-1,1])chair(b,x,31.35+s*.73,s)
+ }
+ table(b,-17.53,32.36,1.35,.8,.75,0xd1c292)
+ const sideChair=(z,y,x,d,h,w,c)=>b(x,y,z,w,h,d,c)
+ for(const sign of [-1,1])chair(sideChair,32.32,-17.53+sign*1.07,sign)
+ for(const z of [30.4,30.87,31.34])plant(b,-14.99,z)
+ // Service corner visible when turning west past the covered table.
+ b(-19.69,.62,31.42,.92,1.24,.17,stone)
+ b(-19.68,.26,31.81,.84,.52,.1,stone)
+ for(const x of [-20.04,-19.32])b(x,.26,31.63,.11,.52,.39,stone)
+ for(const x of [-19.91,-19.69,-19.47])plant(b,x,31.64,.3)
+ b(-19.97,.72,31.92,.033,1.4,.033,0xa04b43)
+ // Lift-side display above a stone plinth. Keep the return aisle open.
+ b(-8.78,.48,35.09,1.66,.96,.49,wall)
+ b(-8.78,.98,35.09,1.76,.07,.55,wood)
+ for(const x of [-9.59,-7.97])b(x,1.97,35.09,.061,2,.47,wood)
+ for(const h of [1.52,2.15,2.91])b(-8.78,h,35.09,1.68,.053,.46,wood)
+ for(let i=0;i<5;i++)b(-9.37+i*.29,1.1,35.16,.23,.15,.22,[ivory,wood,metal][i%3])
+ b(-7.88,1.77,35.23,.16,.39,.14,0xa93b2d)
+ for(let i=0;i<4;i++)b(-7.88,1.64+i*.09,35.23,.19,.035,.17,0x6e2928)
+ b(-9.7,.55,35.1,.17,1.1,.67,wall)
+ b(-8.66,.77,35.35,.52,.16,.03,ivory)
+ b(-8.66,.77,35.37,.23,.05,.018,0x448250)
+ // Copier and seating face the court, with the high windows behind.
+ b(-9.26,.55,38.52,.61,1.1,.66,ivory)
+ b(-9.26,1.14,38.52,.66,.11,.66,metal)
+ b(-9.26,1.24,38.52,.56,.08,.5,ivory)
+ for(let i=0;i<3;i++)b(-9.26,.34+i*.22,38.18,.52,.015,.04,metal)
+ for(const x of [-10.69,-12.14]){
+  b(x,.23,38.45,.76,.46,.81,0xc6a776)
+  b(x,.57,38.77,.77,.5,.17,0xe1c598)
+  for(const s of [-1,1])b(x+s*.34,.51,38.44,.094,.24,.67,0xe1c598)
+ }
+
+ for(const x of [-10.17,-9.84])for(const z of [38.26,38.68])b(x,.38,z,.031,.68,.031,metal)
+ for(const h of [.15,.64])b(-10,h,38.47,.41,.036,.48,metal)
+ table(b,-15.04,36.99,1.63,.86,.76,0x667f6e)
+ for(const x of [-15.51,-14.57]){
+  chair(b,x,37.77,1)
+  plant(b,x,37,.8)
+ }
+ // 02:03. The cabinet fronts and the newspaper rack face the tables.
+ for(let i=0;i<6;i++){
+  const z=34.98+i*.68
+  b(-19.72,.48,z,.38,.96,.65,wood)
+  b(-19.72,1.62,z,.35,1.32,.62,0x566462)
+  for(const s of [-1,1])b(-19.51,1.61,z+s*.31,.055,1.37,.045,wood)
+  b(-19.51,2.28,z,.06,.084,.68,wood)
+  b(-19.48,1.24,z+.22,.045,.19,.038,ivory)
+ }
+ b(-18.83,.35,36.35,.51,.7,1.56,wood)
+ for(let j=0;j<12;j++){
+  b(-18.51-j*.035,.74+j*.039,36.35,.047,.05,1.72,wood)
+  for(const z of [35.84,36.35,36.86])b(-18.48-j*.035,.76+j*.039,z,.046,.04,.47,j%4?ivory:0xaaa199)
+ }
+ b(-18.81,1.19,36.35,.46,.06,1.79,wood)
+}
+// 163307 02:06–02:11. Two doorways face the lift. Only the corridor
+// was filmed. Keep the interior inaccessible and use the existing street
+// facade for the provisional rear limit.
+export const thirdRoom={west:-9.78,east:.38,front:39.16,back:44.2}
+export function thirdRoomShell(b){
+ const {west,east,front,back}=thirdRoom
+ const w=east-west,d=back-front,x=(west+east)/2,z=(front+back)/2
+ const wall=0xaaa59b,wood=0x965332,trim=0xc49567,dark=0x544238
+ // The shared outer wall and window openings are built in guardElevation.
+ for(const side of [west+.09,east-.09])b(side,1.66,z,.18,3.32,d,wall)
+ b(x,3.34,z,w,.15,d,0xd7d4c9)
+ b(x,.015,z,w,.03,d,0xb4aaa0)
+ const face=(u,y,width,height,c,offset=0,depth=.18)=>b(u,y,front+offset,width,height,depth,c)
+ const panel=(l,r)=>{
+  const u=(l+r)/2
+  face(u,1.66,r-l,3.32,wall,.09)
+  face(u,.065,r-l,.13,0x706961,-.014,.032)
+  for(const h of [.67,1.34,2.01,2.68])face(u,h,r-l,.012,0x827d74,-.005,.012)
+ }
+ panel(west,-6.53)
+ panel(-5.35,-4.55)
+ panel(-3.44,east)
+ for(const [l,r] of [[-6.53,-5.35],[-4.55,-3.44]]){
+  const u=(l+r)/2,width=r-l
+  face(u,2.87,width,.9,wall,.09)
+  for(const a of [l+.045,r-.045])face(a,1.22,.09,2.44,trim,.055,.24)
+  face(u,2.41,width,.1,trim,.055,.24)
+  face(u,1.18,width-.18,2.36,wood,.14,.058)
+  face(u,1.68,width-.37,1.04,0x637480,.104,.026)
+  for(const h of [.17,1.07,2.24])face(u,h,width-.26,.065,trim,.093,.034)
+  face(r-.21,1.04,.047,.31,0xd5b887,.042,.09)
+  face(r+.17,2.31,.28,.135,dark,-.025,.05)
+ }
+ // Notice case, illuminated marker, timeline and counter.
+ face(-4.95,1.52,.62,1.19,0x605e62,-.044,.085)
+ face(-4.95,1.52,.55,1.1,0xc7d2c5,-.092,.022)
+ for(let i=0;i<10;i++)face(-4.95,1.92-i*.084,.43,.016,0x797e80,-.106,.01)
+ face(-4.95,.77,.44,.16,0xa8f2cd,-.063,.09)
+ face(-1.61,1.64,3.33,1.14,ivory,-.042,.078)
+ face(-1.61,2.08,3.33,.27,0x62495a,-.088,.035)
+ for(let j=0;j<8;j++){
+  const a=-3.05+j*.41
+  face(a,1.72,.22,.33,j%2?0x938980:0x786e65,-.09,.035)
+  for(let i=0;i<4;i++)face(a,1.44-i*.068,.28,.021,metal,-.09,.03)
+ }
+
+ // 02:06: posters continue past the counter to the copier.
+ for(let i=0;i<4;i++){
+  const a=-9.27+i*.68
+  face(a,1.69,.53,.98,i%2?0xdbdbcb:0xc6cfc8,-.09,.032)
+  face(a,2.04,.42,.071,i%2?0xa94c41:0x514862,-.113,.015)
+  for(let j=0;j<7;j++)face(a,1.36+j*.084,.39,.016,metal,-.114,.014)
+ }
+ for(const x of [-8.3,-5.03,-1.73])b(x,3.15,37.22,1.18,.06,.14,0xfff8de)
+ for(let j=0;j<3;j++)b(-6.52,3.02,front-.27-j*.086,6.17,.058,.058,metal)
+ face(-7.86,2.83,1.21,.42,ivory,-.06,.06)
+ for(let j=0;j<4;j++)b(-8.93,.24+j*.176,38.24,.04,.025,.51,metal)
+ b(-9.23,1.19,38.22,.58,.18,.58,0x505050)
+ b(-9.25,1.32,38.22,.49,.08,.45,0xa8aaab)
+ // Close the recess between the copier and the end of the counter.
+ b(-9.28,.43,front-.29,.86,.86,.56,wood)
+ b(-9.28,.88,front-.29,.86,.04,.56,ivory)
+
+ for(let i=0;i<2;i++){
+  const u=-2.9+i*1.85
+  face(u,2.57,.14,.19,metal,-.115,.23)
+  face(u,2.5,.12,.04,ivory,-.15,.17)
+ }
+ b(-7.82,.86,front-.34,2.14,.075,.62,0x863e31)
+ b(-7.82,.54,front-.51,2.04,.57,.07,wood)
+ for(const a of [-8.82,-6.82])b(a,.42,front-.36,.08,.84,.51,wood)
+ for(let i=0;i<4;i++)b(-8.38+i*.36,.99,front-.34,.27,.18,.24,i%2?ivory:trim)
+}
+export function eastStudy(b,start,end){
+ // Use the same span for thresholds and overhead cross beams.
+ const span=end-start
+ for(let j=0;j<5;j++){
+  const x=start+(j+.5)*span/5
+  b(x,2.92,33.33,1.32,.08,.12,0xfff8e1)
+  b(x,2.87,33.33,1.18,.03,.074,0xffffec)
+ }
+ for(let i=0;i<66;i++)b(17+i*.34,.036,33.32,.009,.005,2.58,0x888682)
+ for(let j=0;j<8;j++)b(28,.036,32.11+j*.34,22.25,.005,.009,0x888682)
+ for(const x of [19,25.65,29.4,33.57,38.05]){
+  b(x,.038,33.29,.29,.012,2.54,0xbfb5a5)
+  for(let j=0;j<3;j++)plant(b,x+.67+j*.38,34.37,.034)
+ }
+ for(const x of [19.38,20.01]){
+  b(x,.41,32.41,.58,.77,.54,ivory)
+  b(x,.81,32.41,.63,.055,.57,0xeee9de)
+  b(x,.84,32.41,.51,.018,.43,0x877d75)
+  b(x,.72,32.693,.22,.033,.038,metal)
+ }
+ // 100912 +00:13. Two taps share a deep trough. Storage is open below.
+ // Anchor to clear bays, leaving the adjacent table short of each column.
+ const bay=span/Math.round(span/4.9)
+ for(const x of [start+1.35*bay,start+3.42*bay]){
+  b(x,.81,32.45,1.88,.13,.62,stone)
+  b(x,.9,32.46,1.69,.05,.44,0x474743)
+  b(x,1.08,32.18,1.88,.6,.12,stone)
+  b(x,.92,32.74,1.88,.19,.085,stone)
+  for(const s of [-1,1]){
+   b(x+s*.89,.68,32.47,.095,1.36,.65,stone)
+   b(x+s*.44,1.16,32.34,.043,.047,.25,metal)
+   b(x+s*.44,1.12,32.46,.045,.102,.044,metal)
+   b(x+s*.44,1.22,32.29,.13,.035,.035,metal)
+   b(x+s*.44,1.19,32.29,.03,.078,.03,metal)
+  }
+  b(x,.23,32.44,.081,.46,.52,stone)
+  b(x+.39,.18,32.43,.32,.32,.3,0x9c3d23)
+  table(b,x+1.44,32.45,.83,.53,.69,metal)
+  for(let j=0;j<3;j++)b(x+1.19+j*.18,.85,32.46,.12,.26,.14,[ivory,0x338c89,0xa65352][j])
+ }
+}
+
+// 162848 00:34–00:44, 00:51–00:56 and 01:04–01:15.
+// Street side only. The lower screen bays line up with the west stair,
+// but the depth of the space between the two screens is not measured.
+export function westStreetFacade(b,level,left,right,south){
+ const post=0x9c9990,edge=0xbdbab0,rail=0x65578b
+ const front=south+2.24,y=level*3.7
+ const cuts=[left,-59.48,-51.08,-48.81,-43.39,-38.22,-33.3,right]
+ const width=right-left,center=(left+right)/2
+ b(center,y-.18,south+1.25,width,.37,2.51,post)
+ b(center,y+3.54,south+1.25,width,.32,2.51,edge)
+ for(const x of cuts){
+  b(x,y+1.68,front-.19,.49,3.37,.69,post)
+  b(x,y+3.18,south+1.09,.49,.41,2.17,post)
+  for(let j=1;j<5;j++)b(x,y+j*.704,front-.19,.495,.012,.696,0x736e65)
+ }
+ for(let i=1;i<cuts.length;i++){
+  const l=cuts[i-1]+.245,r=cuts[i]-.245,x=(l+r)/2,w=r-l
+  const screen=level<4&&(i===2||i===3||i===5||level>=2&&i===4)
+  // 162848 01:12.98. The open bay sits below two screened floors.
+  if(level===1&&i===4){
+   const steel=0x9696ae,unit=0xe8e4d4
+   b(x,y+.44,south+.16,w,.88,.32,post)
+   b(x,y+1.91,south+.09,w,2.06,.17,0xb7bdb3)
+   for(let k=0;k<=6;k++)b(l+w*k/6,y+1.91,south+.2,.053,2.07,.08,metal)
+   b(x,y+3.15,south+.19,w,.43,.39,post)
+   b(x,y+3.36,south+1.21,w,.06,1.63,ivory)
+   b(x,y-.14,front,w,.64,.34,post)
+   for(let j=0;j<4;j++)b(x,y+.39+j*.232,front,w,.036,.044,steel)
+   for(let j=0;j<=5;j++)b(l+w*j/5,y+.63,front,.044,.92,.049,steel)
+   for(const sign of [-1,1]){
+    const u=x+sign*(w/2-.79)
+    b(u,y+.48,front-.49,.88,.73,.54,unit)
+    b(u-.095,y+.44,front-.209,.59,.52,.03,metal)
+    for(let j=0;j<=13;j++)b(u-.38+j*.044,y+.44,front-.184,.013,.52,.022,ivory)
+    for(let j=0;j<4;j++)b(u-.095,y+.2+j*.16,front-.18,.59,.013,.02,ivory)
+    for(const d of [-.3,.3])b(u+d,y+.07,front-.49,.08,.14,.59,metal)
+    b(x+sign*1.03,y+3.3,south+1.16,.74,.056,.16,edge)
+    b(x+sign*1.03,y+3.265,south+1.16,.66,.024,.084,ivory)
+   }
+   b(l+.29,y+1.47,south+.46,.082,2.68,.084,ivory)
+   b(l+.29,y+.18,south+1.02,.082,.082,1.2,ivory)
+   continue
+  }
+  b(x,y+1.72,south+.048,w,2.11,.096,0x637480)
+  for(let j=0;j<=6;j++)b(l+w*j/6,y+1.72,south+.125,.057,2.12,.059,ivory)
+  for(const h of [.68,2.07,2.77])b(x,y+h,south+.13,w,.061,.057,ivory)
+  b(x,y+3.32,south+1.32,1.27,.062,.19,0xf8f5dc)
+  if(screen){
+   const count=Math.round(w/.257)
+   for(let j=0;j<=count;j++)b(l+w*j/count,y+1.68,front,.089,3.36,.164,edge)
+   for(let j=0;j<=13;j++)b(x,y+j*3.36/13,front,w,.09,.164,edge)
+   continue
+  }
+  b(x,y+.092,front,w,.182,.23,post)
+  for(const h of [.38,.64,.9,1.14])b(x,y+h,front,w,.044,.045,rail)
+  const posts=Math.ceil(w/1.26)
+  for(let j=0;j<=posts;j++)b(l+j*w/posts,y+.65,front,.058,1.02,.059,rail)
+  if(level===2&&i>=4){
+   for(let j=0;j<Math.floor(w/.15);j++)b(l+.09+j*.15,y+2.33,front,.028,2.01,.21,0xb1b6bb)
+  }
+  if(i>=5&&level<4){
+   b(l+1.09,y+2.35,south+.47,.92,.66,.57,ivory)
+   for(let j=0;j<9;j++)b(l+1.06,y+2.12+j*.057,south+.77,.7,.019,.029,metal)
+   for(const side of [-1,1])b(l+1.09+side*.32,y+1.98,south+.45,.052,.072,.83,metal)
+  }
+ }
+}

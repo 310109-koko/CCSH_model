@@ -110,18 +110,48 @@ function leafTexture(){
  const t=new T.CanvasTexture(a.canvas);t.colorSpace=T.SRGBColorSpace
  return t
 }
+// Ground stone in the basement stair. Use an independent, repeatable chip field.
+export const basementRiser=0xfffdf9,basementStone=0xbeb5ab,basementStrip=0x8c7865
+function terrazzo(){
+ const a=canvas(512)
+ let state=94
+ const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+ a.fillStyle='#aaa6a1'
+ a.fillRect(0,0,512,512)
+ const grains=['#676564','#e3e2dc','#494644','#dad5ce','#fffefa','#97918b']
+ for(let i=0;i<58000;i++){
+  const x=512*rand(),y=512*rand(),r=.42+rand()**2*1.65
+  a.fillStyle=grains[i%grains.length]
+  a.beginPath()
+  a.moveTo(x-r,y-r*.6);a.lineTo(x+r*.42,y-r)
+  a.lineTo(x+r,y+r*.52);a.lineTo(x-r*.4,y+r)
+  a.fill()
+ }
+ const map=wrap(a)
+ const mat=new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.0012,roughness:.67})
+ mat.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+   vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
+   vMapUv=(abs(normal.y)>.5?p.xz:(abs(normal.x)>.5?p.zy:p.xy))*1.12;
+   vBumpMapUv=vMapUv;`)
+ }
+ return mat
+}
 export function surfaces(){
  const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
- const stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
+ const polished=new T.BoxGeometry()
+ const chips=new T.BoxGeometry(),stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
  const stoneColors=new Set([0x928f87,0xbdbab0,0xb8b4aa,0xb3aa99,0x9c9990,0x696355])
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
  const tiles=new Set([0xe7d9bb,0xd8d2c2,0xb3aa99,0xd8cbb3,0xb8b4aa,0xe1d7bb,0xd3ccb5,0xdad7c9,0xbdb6a7,0xe1d8c6,0xbab6af,0xc7c3ba,0xb5ab98,0xa6a39b,0x939ca4,0xaaa9a3,0xd5d3c9,0xceb5a1,0xc8c9bf])
  const floorColors=new Set([0xd4cbb9,0xb97e69,0xb7aba0,0xb2aba2,0x918c85,0x928e85,0x8f8a81])
  function kind(c,w,h,d,base){
+  if(c===basementRiser||c===basementStone||c===basementStrip)return chips
   if(stoneColors.has(c))return stone
   if(c===0x585b61)return slate
   if(c===0xb1b6bb||c===0x65578b||c===0x777363)return alloy
   if(glassColors.has(c)&&h>.45)return pane
+  if((c===0x918c85||c===0x65666a)&&(h<.1||h===.21&&d>2))return polished
   if(floorColors.has(c))return paving
   if(tiles.has(c)&&h>.25&&Math.max(w,d)>.28)return tile
   return base
@@ -142,12 +172,55 @@ export function surfaces(){
   outgoingLight=outgoingLight*.61+env*vec3(.61,.79,.92)*(.32+.55*f);
   #include <opaque_fragment>`)
  }
- const mats=new Map([[stone,aggregate()],[slate,cladding(512,8,8,2.64,.48)],
+ const mats=new Map([[chips,terrazzo()],[stone,aggregate()],[slate,cladding(512,8,8,2.64,.48)],
  [alloy,new T.MeshStandardMaterial({metalness:.28,roughness:.34})],[tile,cladding(512,10,14,1.4,.57)],[paving,cladding(512,8,8,3.2,.9)],[pane,glass],[sprig,leaves]])
- function capture(r,scene,windows){
+ // One static low-resolution reflection of the west gallery. Hide the
+ // reflecting floor itself when updating its cube to avoid feedback.
+ const hallTarget=new T.WebGLCubeRenderTarget(64,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const hallProbe=new T.CubeCamera(.15,220,hallTarget)
+ // A separate local reflection for the lower stair lobby. Its view
+ // through the opening to the court is occluded from the 3F probe.
+ const lobbyTarget=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const lobbyProbe=new T.CubeCamera(.08,220,lobbyTarget)
+ const surface=cladding(512,8,8,3.2,.32),applyTile=surface.onBeforeCompile
+ surface.customProgramCacheKey=()=>'westPolishedTile'
+ surface.onBeforeCompile=s=>{
+  applyTile(s)
+  s.uniforms.gallery={value:hallTarget.texture}
+  s.uniforms.lobbyMap={value:lobbyTarget.texture}
+  s.uniforms.lobbyCenter={value:lobbyProbe.position}
+  s.vertexShader='varying vec3 tileWS;\n'+s.vertexShader.replace('vBumpMapUv=vMapUv;', 'vBumpMapUv=vMapUv;tileWS=p;')
+  s.fragmentShader='varying vec3 tileWS;uniform samplerCube gallery,lobbyMap;uniform vec3 lobbyCenter;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 eye=normalize(cameraPosition-tileWS);
+   vec3 axis=transformDirectionByInverseViewMatrix(normal,viewMatrix);
+   vec3 reflected=textureLod(gallery,reflect(-eye,axis),2.1).rgb;
+   float grazing=pow(1.-clamp(dot(eye,axis),0.,1.),3.);
+   vec3 local=tileWS-lobbyCenter;
+   if(abs(local.y+1.02)<.08 && abs(local.x)<5.7 && abs(local.z)<3.8 && axis.y>.8){
+    vec3 ray=reflect(-eye,axis);
+    vec3 bounds=mix(vec3(-3.1,-1.03,-2.05),vec3(5.85,2.25,3.85),step(vec3(0.),ray));
+    vec3 times=(bounds-local)/(ray+vec3(1.e-6));
+    float t=max(.04,min(times.x,min(times.y,times.z)));
+    vec3 here=textureLod(lobbyMap,normalize(local+ray*t),1.8).rgb;
+    reflected=mix(reflected,here,1.-smoothstep(4.6,5.7,abs(local.x)));
+    outgoingLight+=reflected*(.13+.55*grazing);
+   }else outgoingLight+=reflected*(.045+.29*grazing);
+   #include <opaque_fragment>`)
+ }
+ mats.set(polished,surface)
+ function capture(r,scene,windows,westShift){
   windows.visible=false;probe.position.set(1,5,4)
   r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
+  const floor=scene.children.find(m=>m.geometry===polished)
+  if(floor)floor.visible=false
   probe.update(r,scene);windows.visible=true
+  if(floor){
+   hallProbe.position.set(-37,8.12,33.15)
+   hallProbe.update(r,scene)
+   lobbyProbe.position.set(westShift-57.55,4.72,33.09)
+   lobbyProbe.update(r,scene)
+   floor.visible=true
+  }
  }
  // Precompute soft contact darkening for columns, buildings and tree wells.
  function bakeContacts(walls){

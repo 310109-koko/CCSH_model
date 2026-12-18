@@ -8,7 +8,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
  const part=source.slice(source.indexOf("const track=document"),source.indexOf('const tex=new T.CanvasTexture(track)'))
  const result=await p.evaluate(code=>{
   const T={TorusGeometry:class {rotateX(){return this}}}
-  const box=()=>{},block=()=>{},red=0
+  const drop=.9,box=()=>{},block=()=>{},red=0
   return eval(code+`
   document.body.style.margin="0";track.style.width="1200px";track.style.height=1200*fieldD/fieldW+"px";document.body.append(track)
   const img=a.getImageData(0,0,2048,1024).data
@@ -32,10 +32,15 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
    }
    counts.push(count)
   }
-  ;({errors,radius,tangent,laneWidth,counts})
+  const east=[512,600,720].map(y=>{
+   const i=(y*2048+1750)*4
+   return img[i+1]>img[i]&&img[i+1]>img[i+2]
+  })
+  ;({errors,radius,tangent,laneWidth,counts,east})
   `)
  },part)
  console.log(result.radius,result.tangent,result.laneWidth,result.errors.length,result.errors.slice(0,3))
+ assert.deepEqual(result.east,[true,true,true])
  assert.equal(result.errors.length,0);assert.deepEqual(result.counts,[7,7,7]);console.log(result.counts)
  await p.locator('canvas').screenshot({path:'references/track-plan.png',omitBackground:true})
  }finally{await browser.close()}

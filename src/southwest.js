@@ -47,3 +47,26 @@ export function southwest(box,block){
  for(const x of [-75.75,-73.25])box(x,.2,58.53,.4,.4,.48,stone)
  block(-74.5,58.53,3.55,.55)
 }
+
+// 121318 96–119: cream piers, red bands and horizontal window rows
+// seen through the west landing. Street setback and storeys are estimates.
+export function westOutlook(box){
+ const cream=0xe7d9bb,red=0xad6354,glass=0x798a90
+ const front=-99.2
+ box(front-4,6.2,33,8,12.4,12,cream)
+ box(front-5,7.7,24,8,15.4,6,0xc8c9bf)
+ for(let i=0;i<4;i++){
+  const y=i*3.08
+  box(front+.08,y+.52,33,.18,1.04,11.9,red)
+  for(const z of [30.21,35.56]){
+   box(front+.04,y+1.91,z,.14,1.66,4.88,glass)
+   for(let j=0;j<=6;j++)box(front+.15,y+1.91,z+(j-3)*.81,.075,1.69,.055,cream)
+   box(front+.16,y+2.29,z,.085,.055,4.89,cream)
+   box(front+.16,y+1.09,z,.22,.1,4.9,cream)
+  }
+  box(front+.16,y+2.95,33,.28,.18,12,cream)
+ }
+ for(const z of [27.38,32.88,38.53])box(front+.26,6.24,z,.36,12.48,.42,cream)
+ box(front+.12,12.87,33,.23,1.15,11.97,red)
+ box(front+.2,13.46,33,.38,.13,12,cream)
+}

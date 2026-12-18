@@ -1,0 +1,54 @@
+// Local landmarks from 162700 00:40/47 and 100912 00:01–09.
+const assert=require('node:assert/strict')
+const {buildSync}=require('esbuild')
+function read(entry){
+ const lib={exports:{}}
+ Function('exports','module',buildSync({entryPoints:[entry],bundle:true,write:false,platform:'node'}).outputFiles[0].text)(lib.exports,lib)
+ return lib.exports
+}
+const {tread,stairStep,levels,floorY,span}=read('src/stairway.js')
+const {eastFree}=read('src/east-route.js')
+assert.equal(tread(-1,-span,.8),0)
+assert.ok(tread(-1,-span,1.01)<0)
+assert.equal(tread(0,span,.29),0)
+assert.ok(tread(0,span,.45)>0)
+for(const k of levels){
+ let y=floorY(k)
+ const check=(u,d)=>{
+  assert.ok(stairStep(k,k,u,d))
+  const h=tread(k,u,d)
+  assert.ok(h>=y-1e-6&&h-y<.19)
+  y=h
+ }
+ for(let i=0;i<=380;i++)check(span,i/100)
+ for(let i=272;i>=-272;i--)check(i/100,3.8)
+ for(let i=380;i>=0;i--)check(-span,i/100)
+ assert.ok(Math.abs(y-floorY(k+1))<1e-6)
+ assert.equal(stairStep(k,k,0,2.5),false)
+}
+assert.equal(eastFree(20.8,-26.2),false)
+assert.equal(eastFree(20.8,-26.58),true)
+assert.equal(eastFree(47.65,-5.6),false)
+assert.equal(eastFree(47.12,-5.6),true)
+console.log('Six stair routes, two approach slabs and two corridor obstacles OK')
+// 100912. Enter the seating bay through its north opening and return;
+// a direct shortcut through the shelving must stay blocked.
+const {eastRise,upperRise}=read('src/east-route.js')
+for(let i=0;i<=410;i++){
+ const x=12.88-i*.01
+ assert.ok(eastFree(x,-33.15))
+ assert.equal(eastRise(x,-33.15),upperRise)
+}
+assert.equal(eastFree(11.9,-31),false)
+assert.equal(eastFree(9,-29.2),false)
+assert.equal(eastFree(12.88,-25.46),false)
+for(const x of [24.4,27.2,33.6,44.65]){
+ assert.equal(eastFree(x,-26.06),false)
+ assert.equal(eastFree(x,-26.58),true)
+}
+for(const z of [-5.6,22.65]){
+ assert.equal(eastFree(46.49,z),false)
+ assert.equal(eastFree(47.12,z),true)
+ assert.equal(eastFree(47.64,z),false)
+}
+for(let j=0;j<550;j++)assert.equal(eastFree(47.12,-26+j*.1),true)

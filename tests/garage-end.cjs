@@ -1,0 +1,146 @@
+const assert=require('node:assert/strict')
+const code=require('esbuild').buildSync({entryPoints:['src/garage.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const m={exports:{}}
+new Function('module','exports',code)(m,m.exports)
+const {garageFree}=m.exports
+// Approach the rail and return along the centre of the aisle.
+for(let u=-55;u<=14.35;u+=.05)assert.ok(garageFree(-1,u,13))
+for(let south=11.9;south<14.26;south+=.05){
+ assert.ok(!garageFree(-1,14.45,south))
+ assert.ok(!garageFree(-1,14.79,south))
+}
+for(let u=10;u<14;u+=.1){
+ assert.ok(!garageFree(-1,u,10.6))
+ assert.ok(!garageFree(-1,u,15.5))
+}
+for(let south=13;south>1;south-=.05)assert.ok(garageFree(-1,0,south))
+// The first open railing is accessible from the B1 aisle only.
+for(const u of [-43,-50]){
+ for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))
+ assert.equal(garageFree(-1,u,11.16),false)
+}
+for(const u of [-53,-46.5,-40]){
+ assert.equal(garageFree(-1,u,11.6),false)
+ assert.equal(garageFree(-1,u,13.9),false)
+ assert.equal(garageFree(-1,u,13),true)
+}
+for(const [u,south] of [[-43,9.3],[-45,10],[-50,11],[-39,11]])assert.ok(!garageFree(-1,u,south))
+// Regression: the B2 wall formerly filled the entire B1 opening.
+const entry=require('esbuild').buildSync({stdin:{contents:"export * from './src/vehicle-entry.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const r={exports:{}},boxes=[]
+new Function('module','exports','document',entry)(r,r.exports,{createElement:()=>({getContext:()=>({fillText(){},fillRect(){}})})})
+const pipes=[],surfaces=[]
+r.exports.entranceGeometry({add(m){if(m.isMesh)surfaces.push(m)}},(...box)=>{
+ boxes.push(box)
+ const matrix=new r.exports.Matrix4()
+ if(box[6]===0xb73928)pipes.push(matrix)
+ return [matrix]
+},()=>{})
+// First opening has no pipe. Its successor contains a sloping run and an elbow.
+assert.equal(pipes.length,2)
+const line=pipes[0].elements
+for(const t of [-.5,.5]){
+ const x=line[12]+t*line[4],y=line[13]+t*line[5]
+ assert.ok(x>r.exports.ramps[0].start+3)
+ assert.ok(Math.abs(y-r.exports.rampY(r.exports.ramps[0],x)-1.02)<1e-6)
+}
+assert.ok(Math.abs(pipes[1].elements[6])>.15)
+const filled=(u,h)=>boxes.some(([x,y,z,w,t,d])=>Math.abs(x-u)<w/2&&Math.abs(h-y)<t/2&&Math.abs(z-43.89)<d/2)
+// The ramp surface, controller and exposed side must agree on the grade.
+const carRamp=r.exports.ramps[1]
+const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.parameters.height===.16)
+assert.equal(slabs.length,2)
+assert.ok(Math.abs(carRamp.end+49.8)<.8)
+assert.ok(Math.abs(carRamp.lowerGrade-.15)<.01)
+for(const m of slabs){
+ m.updateMatrix()
+ const pos=m.geometry.attributes.position
+ for(let i=0;i<pos.count;i++){
+  if(pos.getY(i)<0)continue
+  const x=pos.getX(i),h=pos.getY(i),mat=m.matrix.elements
+  const u=mat[0]*x+mat[4]*h+mat[12]
+  assert.ok(Math.abs(r.exports.rampY(carRamp,u)-(mat[1]*x+mat[5]*h+mat[13]))<1e-5)
+ }
+}
+for(const u of [-59.1,-56,-53.2,-46.56]){
+ assert.ok(!filled(u,-1.45))
+ assert.ok(!filled(u,-4))
+ assert.ok(u<carRamp.end?r.exports.rampAt(u,40.8)===carRamp:garageFree(-2,u+3.56,6))
+}
+assert.ok(filled(-65,-1.45))
+assert.ok(r.exports.rampY(carRamp,-53.2)>-6.2)
+assert.equal(r.exports.rampY(carRamp,-46.56),-6.2)
+for(const box of boxes){
+ const pos=box[7]?.attributes?.position
+ if(pos)assert.ok(pos.array.every(Number.isFinite))
+}
+// B2: pass the former wall at u=15.8. The extent after the last
+// visible columns is provisional and ends before the back wall.
+for(let u=-40;u<34.8;u+=.05)assert.ok(garageFree(-2,u,6))
+assert.ok(!garageFree(-2,35.5,6))
+assert.ok(!garageFree(-2,-3,1.82))
+assert.ok(garageFree(-2,2.72,.48))
+assert.ok(garageFree(-2,0,1.5))
+const beams=boxes.filter(([, ,z,w,h,d])=>z===40.8&&w===.28&&h===.29&&d===5.96)
+assert.ok(beams.length>=6)
+for(const [x,y] of beams){
+ const {ramps,rampY}=r.exports
+ assert.ok(Math.abs(y+.145-(x<ramps[0].end?3.12:-.285))<1e-6)
+ assert.ok(y-.203-rampY(ramps[1],x)>2.2)
+}
+// Pedestrian return beside the ramp. The portal override must not
+// allow walking through the two parallel parapets or their end caps.
+for(const [x,z] of [[-71,54.52],[-71,56.55],[-66.16,55.6],[-80.41,51]])assert.equal(r.exports.entryFree(0,x,z),false)
+for(const [x,z] of [[-71,55.55],[-79.36,55.55],[-79.36,51],[-79.36,47.8]])assert.equal(r.exports.entryFree(0,x,z),true)
+
+// Ground passage over the garage, including the setback by the planters.
+const passage={exports:{}}
+new Function('module','exports',require('esbuild').buildSync({
+ entryPoints:['src/west-link.js'],bundle:true,platform:'node',format:'cjs',write:false
+}).outputFiles[0].text)(passage,passage.exports)
+const {linkX,half,linkFree,linkHeight}=passage.exports
+for(let z=31.5;z<50;z+=.05){
+ assert.equal(linkFree(linkX,z),true)
+ assert.ok(Math.abs(linkHeight(linkX,z)-linkHeight(linkX,z+.05))<.005)
+}
+for(let z=42;z<45.3;z+=.1){
+ assert.equal(linkFree(linkX-half-.75,z),true)
+ assert.equal(linkHeight(linkX-half-.75,z),linkHeight(linkX,z))
+}
+assert.equal(linkFree(linkX-half-.75,46.11),false)
+assert.equal(linkFree(linkX+half,44),false)
+
+// 162848 01:15. From the diagonal threshold take the lower path west.
+// The raised tile platform should be level, with both exposed edges solid.
+const street={exports:{}}
+new Function('module','exports',require('esbuild').buildSync({
+ stdin:{contents:"export {streetWalk,pavingHeight} from './src/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
+}).outputFiles[0].text)(street,street.exports)
+const kerbs=[]
+street.exports.streetWalk(()=>[new street.exports.Matrix4()],(...args)=>kerbs.push(args))
+const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.abs(cz-z)<d/2+.34)
+const {pavingHeight}=street.exports
+assert.equal(pavingHeight(-50),pavingHeight(-59))
+assert.ok(pavingHeight(-50)-pavingHeight(-48)>.25)
+assert.ok(obstructed(-49,51.2))
+for(let x=-49.2;x>-65;x-=.1){
+ assert.ok(obstructed(x,53.08))
+ assert.ok(!obstructed(x,54.12))
+}
+
+// A clear line above the low portal curb, with the hedge out of bounds.
+const head=boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+61.56)<w/2&&Math.abs(z-47.8)<d/2)
+assert.ok(head.some(([,y,, ,h])=>y-h/2<.3&&y+h/2>.3))
+assert.ok(!head.some(([,y,, ,h])=>y-h/2<1.7&&y+h/2>.8))
+for(let x=-78;x< -62;x+=.25){
+ assert.equal(r.exports.entryFree(0,x,49.8),false)
+ assert.equal(r.exports.entryFree(-1,x,47.8),true)
+}
+// Extinguishers, pallet, terminal pier and small bicycle.
+for(const [u,s] of [[5,11.94],[14,13.65],[14.3,11.85],[12.49,14.15]])assert.equal(garageFree(-1,u,s),false)
+for(const [u,s] of [[5,12.25],[14,13],[14.3,12.34],[12.49,13]])assert.equal(garageFree(-1,u,s),true)
+// 162848 03:19–03:25. Lift cheeks, storage, cone, trolley, stair.
+for(const [u,s] of [[-1.42,.45],[.87,.39],[-2.46,2.13],[-3.25,2.4],[-3.12,3.1]])assert.equal(garageFree(-2,u,s),false)
+for(let s=.05;s<6;s+=.05)assert.ok(garageFree(-2,2.72,s))
+for(let u=-7;u<3;u+=.05)assert.ok(garageFree(-2,u,5.65))
+for(const [u,s] of [[-2.46,2.87],[-1.4,1],[0,.93]])assert.ok(garageFree(-2,u,s))
