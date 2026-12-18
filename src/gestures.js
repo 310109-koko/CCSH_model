@@ -83,6 +83,13 @@ export function controls(canvas,air,look,zoomLens){
   if(air().active){view.x=0;view.z=4;view.zoom=1}
   else {zoomLens(0);reset.hidden=true}
  }
+ // A browser can suppress the synthetic click following a pinch.
+ // Reset is idempotent, so keep click support for keyboard and mouse too.
+ reset.onpointerup=e=>{
+  if(e.pointerType!=='touch')return
+  const r=reset.getBoundingClientRect()
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)home()
+ }
  reset.onclick=home
  addEventListener('blur',cancel)
  addEventListener('resize',cancel)

@@ -5,6 +5,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  try{
  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  const errors=[]
+ p.on('console',m=>{if(m.text().startsWith('touch-check'))console.log(m.text())})
  p.on('pageerror',e=>errors.push(e.message))
  await p.addInitScript(()=>{
   const proto=CanvasRenderingContext2D.prototype,translate=proto.translate,rotate=proto.rotate
@@ -47,11 +48,19 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.ok(Math.abs((pan[0][0]-zoomed[0][0])*3.9-40)<1)
  assert.ok(Math.abs((pan[0][1]-zoomed[0][1])*8.44-65)<1)
  await shot('air')
- await p.tap('#resetView')
+ await p.evaluate(()=>{
+  for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>console.log('touch-check',type,e.target.id,e.clientX,e.clientY),true)
+ })
+ const resetBox=await p.locator('#resetView').boundingBox()
+ await touch('Start',[resetBox.x+resetBox.width/2,resetBox.y+resetBox.height/2])
+ await touch('End')
  // On software WebGL, two animation callbacks can run before the tap is
  // dispatched. Wait for the actual projected labels, not an arbitrary delay.
  await p.waitForFunction(expected=>[...document.querySelectorAll('.tag')].every((t,i)=>
-  parseFloat(t.style.left)===expected[i][0]&&parseFloat(t.style.top)===expected[i][1]),initial)
+  parseFloat(t.style.left)===expected[i][0]&&parseFloat(t.style.top)===expected[i][1]),initial).catch(async err=>{
+  console.log('Reset mismatch',resetBox,initial,await tags(),await p.evaluate(()=>[innerWidth,innerHeight,visualViewport.scale]))
+  throw err
+ })
  assert.deepEqual(await tags(),initial)
  await p.tap('#angle');await p.waitForFunction(()=>document.querySelector('#angle').textContent==='切換正俯視');await pinch();await shot('tilt')
  await p.tap('#mode');await p.waitForSelector('#pad')
