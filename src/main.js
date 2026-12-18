@@ -288,7 +288,9 @@ for(const [name,l,t,b,e,n] of roofs){
  // The bridge-side section after the change of level has open purple rails.
  if(south&&k){
   const officeRun=wing===wings.west&&k===2&&j>=6&&j<=8
-  face(u,officeBay?-.0175:.014,depth*.53,span,.035,depth-.15,officeBay||officeRun?0x918c85:k===4&&wing===wings.west?0xbcb7ae:0x585b61)
+  // 140832 4–10: the polished hall continues past the transverse band.
+  const westSecond=wing===wings.west&&k===1
+  face(u,officeBay||westSecond?-.0175:.014,depth*.53,span,.035,depth-.15,westSecond?0x65666a:officeBay||officeRun?0x918c85:k===4&&wing===wings.west?0xbcb7ae:0x585b61)
   // 3F 47 and 2F 120: alternating doors, windows and short shoe racks.
   face(u,1.44,.24,span-.03,2.86,.06,0xaca99e)
   const service=wing===wings.west&&k===2
@@ -312,7 +314,7 @@ for(const [name,l,t,b,e,n] of roofs){
    if(!officeBay)face(u-span/2+.16,.036,depth/2,.49,.01,depth-.24,0xb6b1a6)
    face(wx,1.72,.33,ww,.78,.015,0xaebbbd)
    face(wx,1.215,.33,ww,.16,.015,0x91a6ac)
-  }else if(!officeBay)face(u-span/2,.036,depth/2,.28,.01,depth-.24,0xb6b1a6)
+  }else if(!officeBay)face(u-span/2,westSecond?-.003:.036,depth/2,.28,.01,depth-.24,westSecond?0x9c9990:0xb6b1a6)
 
 
   face(u,3.22,depth-.11,span,.12,.22,0x918c85)

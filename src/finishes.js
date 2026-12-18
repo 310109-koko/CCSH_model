@@ -71,7 +71,7 @@ function cladding(n,cols,rows,meters,roughness){
  return m
 }
 // Speckled exposed aggregate. World-aligned UVs keep grain size constant across bays.
-export function aggregate(){
+export function aggregate(stairLight=null){
  const a=canvas(512)
  a.fillStyle='#dfdfdf';a.fillRect(0,0,512,512)
  for(let i=0;i<47000;i++){
@@ -91,6 +91,21 @@ export function aggregate(){
    vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
    vMapUv=(abs(normal.y)>.5?p.xz:(abs(normal.x)>.5?p.zy:p.xy))*.85;
    vBumpMapUv=vMapUv;`)
+  if(stairLight){
+   // Approximate diffuse light from the south screen and gallery openings.
+   // Limit this to the stair finish. No real-time lights or shadow passes.
+   s.uniforms.southOpening={value:stairLight}
+   s.vertexShader='varying vec3 stoneWS;\n'+s.vertexShader.replace('vBumpMapUv=vMapUv;', 'vBumpMapUv=vMapUv;stoneWS=p;')
+   s.fragmentShader='varying vec3 stoneWS;uniform vec3 southOpening;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 q=stoneWS-southOpening;
+    if(abs(q.x)<3. && abs(q.z)<7. && q.y>-.04 && q.y<3.){
+     vec3 a=q*vec3(.73,.72,.66);
+     vec3 b=(q+vec3(.5,0.,4.95))*vec3(.8,.63,.63);
+     float spill=exp(-dot(a,a))+.56*exp(-dot(b,b));
+     outgoingLight+=diffuseColor.rgb*vec3(1.14,1.09,1.03)*spill;
+    }
+    #include <opaque_fragment>`)
+  }
  }
  return m
 }
@@ -172,7 +187,8 @@ export function surfaces(){
   outgoingLight=outgoingLight*.61+env*vec3(.61,.79,.92)*(.32+.55*f);
   #include <opaque_fragment>`)
  }
- const mats=new Map([[chips,terrazzo()],[stone,aggregate()],[slate,cladding(512,8,8,2.64,.48)],
+ const southOpening=new T.Vector3()
+ const mats=new Map([[chips,terrazzo()],[stone,aggregate(southOpening)],[slate,cladding(512,8,8,2.64,.48)],
  [alloy,new T.MeshStandardMaterial({metalness:.28,roughness:.34})],[tile,cladding(512,10,14,1.4,.57)],[paving,cladding(512,8,8,3.2,.9)],[pane,glass],[sprig,leaves]])
  // One static low-resolution reflection of the west gallery. Hide the
  // reflecting floor itself when updating its cube to avoid feedback.
@@ -182,15 +198,24 @@ export function surfaces(){
  // through the opening to the court is occluded from the 3F probe.
  const lobbyTarget=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const lobbyProbe=new T.CubeCamera(.08,220,lobbyTarget)
+ // Third-floor stair turn looks into the office, far from the hall probe.
+ const turnTarget=new T.WebGLCubeRenderTarget(96,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const turnProbe=new T.CubeCamera(.09,150,turnTarget)
+ // The stair screen is hidden from the gallery by the return wall.
+ const stairTarget=new T.WebGLCubeRenderTarget(96,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const stairProbe=new T.CubeCamera(.06,45,stairTarget)
  const surface=cladding(512,8,8,3.2,.32),applyTile=surface.onBeforeCompile
  surface.customProgramCacheKey=()=>'westPolishedTile'
  surface.onBeforeCompile=s=>{
   applyTile(s)
+  s.uniforms.stairMap={value:stairTarget.texture}
+  s.uniforms.turnMap={value:turnTarget.texture}
+  s.uniforms.turnCenter={value:turnProbe.position}
   s.uniforms.gallery={value:hallTarget.texture}
   s.uniforms.lobbyMap={value:lobbyTarget.texture}
   s.uniforms.lobbyCenter={value:lobbyProbe.position}
   s.vertexShader='varying vec3 tileWS;\n'+s.vertexShader.replace('vBumpMapUv=vMapUv;', 'vBumpMapUv=vMapUv;tileWS=p;')
-  s.fragmentShader='varying vec3 tileWS;uniform samplerCube gallery,lobbyMap;uniform vec3 lobbyCenter;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='varying vec3 tileWS;uniform samplerCube gallery,lobbyMap,turnMap,stairMap;uniform vec3 lobbyCenter,turnCenter;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 eye=normalize(cameraPosition-tileWS);
    vec3 axis=transformDirectionByInverseViewMatrix(normal,viewMatrix);
    vec3 reflected=textureLod(gallery,reflect(-eye,axis),2.1).rgb;
@@ -203,12 +228,40 @@ export function surfaces(){
     float t=max(.04,min(times.x,min(times.y,times.z)));
     vec3 here=textureLod(lobbyMap,normalize(local+ray*t),1.8).rgb;
     reflected=mix(reflected,here,1.-smoothstep(4.6,5.7,abs(local.x)));
-    outgoingLight+=reflected*(.13+.55*grazing);
-   }else outgoingLight+=reflected*(.045+.29*grazing);
+    // Daylight entering across the landing and the open rail.
+    vec2 landing=(local.xz-vec2(.2,-1.3))*vec2(.57,.4);
+    vec2 courtSide=(local.xz-vec2(3.25,-1.25))*vec2(.56,.49);
+    float sky=.48*exp(-dot(landing,landing))+.85*exp(-dot(courtSide,courtSide));
+    outgoingLight+=diffuseColor.rgb*sky+reflected*(.16+.65*grazing+.32*sky);
+   }else{
+    vec3 offset=tileWS-turnCenter;
+    float blend=0.;
+    if(abs(offset.y+1.1)<.06 && axis.y>.8 && abs(offset.x)<8. && abs(offset.z)<2.){
+     vec3 ray=reflect(-eye,axis);
+     vec3 bounds=mix(vec3(-3.4,-1.11,-1.36),vec3(8.2,2.13,1.29),step(vec3(0.),ray));
+     vec3 times=(bounds-offset)/(ray+vec3(1.e-6));
+     float distanceToWall=max(.04,min(times.x,min(times.y,times.z)));
+     blend=1.-smoothstep(5.,8.,abs(offset.x));
+     vec3 nearby=textureLod(turnMap,normalize(offset+distanceToWall*ray),1.45).rgb;
+     reflected=mix(reflected,nearby,blend);
+    }
+    outgoingLight*=mix(vec3(1.),vec3(.6,.64,.73),blend);
+    outgoingLight+=reflected*(.045+.29*grazing+blend*(.14+.32*grazing));
+   }
+   vec3 stair=tileWS-turnCenter-vec3(-2.35,0.,5.);
+   if(abs(stair.y+1.1)<.06 && axis.y>.8 && abs(stair.x)<.86 && stair.z> -3.58 && stair.z<4.52){
+    vec3 ray=reflect(-eye,axis);
+    vec3 bounds=mix(vec3(-.85,-1.11,-3.59),vec3(.61,2.12,4.55),step(vec3(0.),ray));
+    vec3 times=(bounds-stair)/(ray+vec3(1.e-6));
+    float t=max(.04,min(times.x,min(times.y,times.z)));
+    vec3 screenLight=textureLod(stairMap,normalize(stair+t*ray),1.7).rgb;
+    outgoingLight=outgoingLight*.48+screenLight*(.19+.84*grazing);
+   }
    #include <opaque_fragment>`)
  }
  mats.set(polished,surface)
  function capture(r,scene,windows,westShift){
+  southOpening.set(westShift-57.52,3.7,41.25)
   windows.visible=false;probe.position.set(1,5,4)
   r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
   const floor=scene.children.find(m=>m.geometry===polished)
@@ -219,6 +272,10 @@ export function surfaces(){
    hallProbe.update(r,scene)
    lobbyProbe.position.set(westShift-57.55,4.72,33.09)
    lobbyProbe.update(r,scene)
+   turnProbe.position.set(westShift-55.8,8.5,33.1)
+   turnProbe.update(r,scene)
+   stairProbe.position.set(westShift-58.15,8.5,38.1)
+   stairProbe.update(r,scene)
    floor.visible=true
   }
  }
